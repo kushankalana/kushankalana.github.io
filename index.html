@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Kushan Kalana — AI creator, digital designer and creative technologist from Sri Lanka.">
+  <meta name="theme-color" content="#090b14">
+  <title>Kushan Kalana — Creative Digital Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#090b14;--panel:#111522;--panel2:#171c2c;--text:#f4f5fb;--muted:#a5abc0;--line:rgba(255,255,255,.11);--purple:#a78bfa;--cyan:#67e8f9;--pink:#f0abfc;--max:1160px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% 0%,rgba(124,58,237,.18),transparent 34%),radial-gradient(ellipse at 5% 38%,rgba(6,182,212,.10),transparent 30%),var(--bg);color:var(--text);font-family:"DM Sans","Noto Sans Sinhala",sans-serif;line-height:1.65}
+    a{color:inherit;text-decoration:none}.wrap{width:min(var(--max),calc(100% - 44px));margin:auto}.nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+    .logo{font:700 19px "Space Grotesk";letter-spacing:.08em}.logo span{color:var(--purple)}.links{display:flex;gap:28px;color:var(--muted);font-size:13px}.links a:hover{color:white}.navright{display:flex;align-items:center;gap:12px}.lang{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:30px;padding:8px 12px;cursor:pointer;font:600 12px inherit}
+    .hero{min-height:650px;display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center;padding:86px 0 80px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:#d8ccff;border:1px solid rgba(167,139,250,.3);background:rgba(167,139,250,.08);padding:8px 13px;border-radius:30px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.dot{width:7px;height:7px;border-radius:50%;background:#67e8a5;box-shadow:0 0 12px #67e8a5}
+    h1{font:700 clamp(48px,7vw,86px)/1.02 "Space Grotesk";letter-spacing:-.065em;margin:26px 0 20px}.gradient{background:linear-gradient(100deg,#c4b5fd 5%,#67e8f9 55%,#f0abfc 100%);-webkit-background-clip:text;background-clip:text;color:transparent}.intro{font-size:17px;color:var(--muted);max-width:570px}.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 19px;border-radius:12px;font-weight:700;font-size:13px;border:1px solid var(--line);transition:.2s}.btn.primary{background:linear-gradient(110deg,#8b5cf6,#06b6d4);border:0;color:#080b15}.btn:hover{transform:translateY(-3px)}.note{font-size:12px;color:#777f98;margin-top:20px}
+    .visual{position:relative;min-height:430px;display:grid;place-items:center}.orb{width:min(370px,80vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9),rgba(196,181,253,.7) 7%,rgba(124,58,237,.8) 25%,rgba(6,182,212,.35) 48%,rgba(9,11,20,0) 70%);filter:blur(.2px);box-shadow:0 0 100px rgba(139,92,246,.23);animation:float 7s ease-in-out infinite}.orbit{position:absolute;width:430px;height:430px;border:1px solid rgba(167,139,250,.23);border-radius:50%;transform:rotate(-25deg) scaleY(.42)}.orbit.two{width:490px;height:490px;border-color:rgba(103,232,249,.17);transform:rotate(35deg) scaleY(.38)}.floatcard{position:absolute;background:rgba(17,21,34,.82);border:1px solid var(--line);backdrop-filter:blur(14px);padding:13px 16px;border-radius:14px;font-size:12px;box-shadow:0 15px 50px #0005}.floatcard b{display:block;font-size:13px}.fc1{top:54px;right:0}.fc2{bottom:55px;left:0}.fc3{bottom:5px;right:20px}@keyframes float{50%{transform:translateY(-15px) scale(1.03)}}
+    section{padding:82px 0}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:30px}.kicker{color:var(--cyan);font:600 11px "Space Grotesk";letter-spacing:.18em;text-transform:uppercase}.sectionhead h2{font:700 clamp(32px,4vw,48px)/1.1 "Space Grotesk";letter-spacing:-.04em;margin:10px 0 0}.sectionhead p{color:var(--muted);max-width:420px;font-size:14px;margin:0}
+    .aboutgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:20px;padding:27px}.panel h3{font:600 21px "Space Grotesk";margin:0 0 12px}.panel p{color:var(--muted);font-size:14px;margin:0}.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.stat{padding:15px;background:var(--panel);border-radius:13px;border:1px solid var(--line)}.stat b{font:700 22px "Space Grotesk";display:block}.stat span{font-size:11px;color:var(--muted)}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.service{min-height:255px;position:relative;overflow:hidden}.service:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:-60px;bottom:-70px;background:var(--glow);filter:blur(3px);opacity:.18}.icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:rgba(167,139,250,.13);font-size:21px;margin-bottom:23px}.service h3{font:600 20px "Space Grotesk";margin:0 0 9px}.service p{color:var(--muted);font-size:13px;margin:0 0 20px}.tag{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:5px 9px;font-size:10px;color:#c7cbe0;margin:3px 3px 0 0}
+    .projectgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.project{min-height:210px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#1b1d38,#101c2b);position:relative;overflow:hidden}.project:nth-child(2){background:linear-gradient(135deg,#2a1838,#111827)}.project:nth-child(3){background:linear-gradient(135deg,#102d37,#141a2d)}.project:nth-child(4){background:linear-gradient(135deg,#302044,#151827)}.project .num{font:600 12px "Space Grotesk";color:#c4b5fd}.project h3{font:600 25px "Space Grotesk";margin:0}.project p{font-size:13px;color:#c2c7d7;max-width:430px;margin:8px 0 0}
+    .cta{background:linear-gradient(110deg,rgba(124,58,237,.23),rgba(6,182,212,.12));border:1px solid rgba(167,139,250,.25);border-radius:24px;padding:42px;display:flex;justify-content:space-between;align-items:center;gap:25px}.cta h2{font:700 clamp(28px,4vw,42px)/1.1 "Space Grotesk";margin:0 0 10px}.cta p{color:var(--muted);font-size:14px;margin:0}
+    footer{padding:28px 0 38px;border-top:1px solid var(--line);color:#7f879f;font-size:12px}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    [data-si]{display:none}body.si [data-en]{display:none}body.si [data-si]{display:initial}body.si .links [data-si],body.si p[data-si],body.si h1[data-si],body.si h2[data-si],body.si h3[data-si],body.si span[data-si]{display:block}
+    @media(max-width:800px){.links{display:none}.hero{grid-template-columns:1fr;padding:65px 0 40px;gap:5px}.visual{min-height:340px}.orb{width:270px}.orbit{width:320px;height:320px}.orbit.two{width:370px;height:370px}.fc1{right:2%}.fc2{left:2%}.sectionhead{display:block}.sectionhead p{margin-top:15px}.cards{grid-template-columns:1fr}.aboutgrid{grid-template-columns:1fr}.projectgrid{grid-template-columns:1fr}.cta{display:block;padding:30px}.cta .btn{margin-top:22px}}
+    @media(max-width:420px){.wrap{width:min(var(--max),calc(100% - 30px))}.hero{padding-top:48px}.statrow{gap:7px}.stat{padding:11px}.stat b{font-size:18px}.floatcard{font-size:10px}.fc3{right:0}}
+  </style>
+</head>
+<body>
+  <header class="wrap nav">
+    <a class="logo" href="#">KUSHAN<span>.</span></a>
+    <nav class="links"><a href="#about"><span data-en>About</span><span data-si>මා ගැන</span></a><a href="#services"><span data-en>What I do</span><span data-si>සේවාවන්</span></a><a href="#work"><span data-en>Selected work</span><span data-si>නිර්මාණ</span></a><a href="#contact"><span data-en>Contact</span><span data-si>සම්බන්ධ වන්න</span></a></nav>
+    <div class="navright"><button class="lang" id="langBtn" type="button">සිංහල</button></div>
+  </header>
+  <main>
+    <div class="wrap hero">
+      <div>
+        <div class="eyebrow"><i class="dot"></i><span data-en>CREATOR • TECHNOLOGY • DESIGN</span><span data-si>නිර්මාණශීලීත්වය • තාක්ෂණය • නිර්මාණකරණය</span></div>
+        <h1 data-en>Ideas into <span class="gradient">digital experiences.</span></h1>
+        <h1 data-si>අදහස්වලට <span class="gradient">ඩිජිටල් ජීවයක්.</span></h1>
+        <p class="intro" data-en>I'm Kushan Kalana — an AI creator and digital creative from Sri Lanka. I explore the possibilities of AI, visual storytelling and technology to turn ideas into engaging experiences.</p>
+        <p class="intro" data-si>මම කුෂාන් කලණ — ශ්‍රී ලංකාවේ AI නිර්මාණකරුවෙක් සහ ඩිජිටල් නිර්මාණශීලියෙක්. AI තාක්ෂණය, දෘශ්‍ය කතාන්දර සහ නව අදහස් එක්කර අර්ථවත් ඩිජිටල් අත්දැකීම් නිර්මාණය කිරීමට මම කැමතියි.</p>
+        <div class="actions"><a class="btn primary" href="#work"><span data-en>Explore my work ↗</span><span data-si>මගේ නිර්මාණ බලන්න ↗</span></a><a class="btn" href="#contact"><span data-en>Let's connect</span><span data-si>සම්බන්ධ වෙමු</span></a></div>
+        <div class="note"><span data-en>BASED IN SRI LANKA · OPEN TO CREATIVE COLLABORATIONS</span><span data-si>ශ්‍රී ලංකාවේ සිට · නිර්මාණශීලී සහයෝගීතා සඳහා විවෘතයි</span></div>
+      </div>
+      <div class="visual" aria-label="Abstract creative digital artwork"><div class="orbit"></div><div class="orbit two"></div><div class="orb"></div><div class="floatcard fc1">✦ <b>AI CREATION</b><span>Ideas, reimagined</span></div><div class="floatcard fc2">◈ <b>DIGITAL DESIGN</b><span>Visual storytelling</span></div><div class="floatcard fc3">⌘ <b>CREATIVE TECH</b></div></div>
+    </div>
+
+    <section id="about"><div class="wrap">
+      <div class="sectionhead"><div><div class="kicker">01 / THE PERSON</div><h2 data-en>A little about me.</h2><h2 data-si>මා ගැන කෙටියෙන්.</h2></div><p data-en>Curiosity drives me. I enjoy experimenting with emerging tools and building creative work that connects technology with people.</p><p data-si>කුතුහලය තමයි මගේ නිර්මාණවලට මඟ පෙන්වන්නේ. නව තාක්ෂණික මෙවලම් අත්හදා බලමින් තාක්ෂණය සහ මිනිසුන් අතර සම්බන්ධයක් ගොඩනඟන නිර්මාණ කිරීමට මම කැමතියි.</p></div>
+      <div class="aboutgrid"><article class="panel"><h3 data-en>Creativity with a purpose.</h3><h3 data-si>අරමුණක් සහිත නිර්මාණශීලීත්වය.</h3><p data-en>My interests sit at the intersection of artificial intelligence, digital content, design and storytelling. I believe good creative work should feel thoughtful, useful and memorable.</p><p data-si>කෘත්‍රිම බුද්ධිය, ඩිජිටල් අන්තර්ගත නිර්මාණය, ග්‍රැෆික් නිර්මාණකරණය සහ කතාන්දර කීම මගේ ප්‍රධාන උනන්දුවක් ඇති ක්ෂේත්‍රයි. හොඳ නිර්මාණයක් ප්‍රයෝජනවත්, අර්ථවත් සහ මතකයේ රැඳෙන එකක් විය යුතුයි කියලා මම විශ්වාස කරනවා.</p></article>
+      <article class="panel"><h3 data-en>What I focus on.</h3><h3 data-si>මගේ අවධානය යොමු වන දේ.</h3><p data-en>Exploring practical AI workflows, producing engaging visual content, shaping digital identities and continuously learning new ways to create.</p><p data-si>AI භාවිතයෙන් වැඩ පහසු කරන ක්‍රම සොයා බැලීම, ආකර්ෂණීය දෘශ්‍ය අන්තර්ගත නිර්මාණය, ඩිජිටල් අනන්‍යතා ගොඩනැඟීම සහ අලුත් දේ ඉගෙනගැනීම.</p></article></div>
+      <div class="statrow"><div class="stat"><b>AI</b><span>Creative workflows</span></div><div class="stat"><b>2D / 3D</b><span>Visual storytelling</span></div><div class="stat"><b>∞</b><span>Ideas to explore</span></div></div>
+    </div></section>
+
+    <section id="services"><div class="wrap">
+      <div class="sectionhead"><div><div class="kicker">02 / WHAT I DO</div><h2 data-en>Creative services.</h2><h2 data-si>මගේ නිර්මාණ සේවාවන්.</h2></div><p data-en>Creative support for people and brands looking to communicate through fresh digital ideas.</p><p data-si>නව ඩිජිටල් අදහස් හරහා තමන්ගේ කතාව ඉදිරිපත් කිරීමට කැමති පුද්ගලයන්ට සහ සන්නාමවලට නිර්මාණාත්මක සහාය.</p></div>
+      <div class="cards">
+        <article class="panel service" style="--glow:#8b5cf6"><div class="icon">✧</div><h3>AI Image Creation</h3><p data-en>Custom AI visuals, creative concepts, promotional artwork and digital imagery.</p><p data-si>AI රූප නිර්මාණ, සංකල්පමය දෘශ්‍ය, ප්‍රචාරණ නිර්මාණ සහ ඩිජිටල් රූප.</p><span class="tag">AI ART</span><span class="tag">VISUAL DESIGN</span></article>
+        <article class="panel service" style="--glow:#06b6d4"><div class="icon">▶</div><h3>AI Video Creation</h3><p data-en>Short-form videos, storytelling concepts, social media visuals and creative edits.</p><p data-si>කෙටි වීඩියෝ, කතාන්දර සංකල්ප, සමාජ මාධ්‍ය වීඩියෝ සහ නිර්මාණාත්මක සංස්කරණ.</p><span class="tag">AI VIDEO</span><span class="tag">STORYTELLING</span></article>
+        <article class="panel service" style="--glow:#e879f9"><div class="icon">◇</div><h3>Digital Design</h3><p data-en>Social media graphics, covers, posters and visual identity concepts.</p><p data-si>සමාජ මාධ්‍ය ග්‍රැෆික්, කවර නිර්මාණ, පෝස්ටර් සහ දෘශ්‍ය අනන්‍යතා සංකල්ප.</p><span class="tag">GRAPHIC DESIGN</span><span class="tag">BRANDING</span></article>
+      </div>
+    </div></section>
+
+    <section id="work"><div class="wrap">
+      <div class="sectionhead"><div><div class="kicker">03 / SELECTED DIRECTIONS</div><h2 data-en>Things I'm exploring.</h2><h2 data-si>මම අත්හදා බලන ක්ෂේත්‍ර.</h2></div><p data-en>A snapshot of the creative areas I work on. Replace these sample cards with your published projects and links.</p><p data-si>මගේ නිර්මාණ කටයුතු සිදුවන ක්ෂේත්‍ර කිහිපයක්. මෙම උදාහරණ කාඩ්පත් වෙනුවට ඔබේ සැබෑ නිර්මාණ සහ සබැඳි එක් කරන්න.</p></div>
+      <div class="projectgrid">
+        <article class="panel project"><div class="num">01 / AI CONTENT</div><div><h3>AI-powered storytelling</h3><p>Visual stories and short-form content built with creative AI workflows.</p></div></article>
+        <article class="panel project"><div class="num">02 / DIGITAL ART</div><div><h3>Visual experiments</h3><p>Exploring imaginative concepts, image generation and art direction.</p></div></article>
+        <article class="panel project"><div class="num">03 / SOCIAL MEDIA</div><div><h3>Content & campaigns</h3><p>Creative assets and content ideas for digital platforms and audiences.</p></div></article>
+        <article class="panel project"><div class="num">04 / DESIGN</div><div><h3>Brand visuals</h3><p>Posters, covers and visual design concepts with a distinct creative feel.</p></div></article>
+      </div>
+    </div></section>
+
+    <section id="contact"><div class="wrap"><div class="cta"><div><div class="kicker">04 / SAY HELLO</div><h2 data-en>Have an idea? Let's create.</h2><h2 data-si>අලුත් අදහසක් තියෙනවද? එකට නිර්මාණය කරමු.</h2><p data-en>For collaborations, creative projects or digital services, get in touch.</p><p data-si>නිර්මාණ සහයෝගීතා, ව්‍යාපෘති හෝ ඩිජිටල් සේවාවන් සඳහා මා සමඟ සම්බන්ධ වන්න.</p></div><a class="btn primary" href="mailto:YOUR_EMAIL@example.com">Email me ↗</a></div></div></section>
+  </main>
+  <footer><div class="wrap foot"><span>© <span id="year"></span> KUSHAN KALANA. ALL RIGHTS RESERVED.</span><span>MADE WITH CURIOSITY IN SRI LANKA ✦</span></div></footer>
+  <script>
+    const btn=document.getElementById('langBtn');
+    btn.addEventListener('click',()=>{document.body.classList.toggle('si');btn.textContent=document.body.classList.contains('si')?'English':'සිංහල';});
+    document.getElementById('year').textContent=new Date().getFullYear();
+  </script>
+</body>
+</html>
