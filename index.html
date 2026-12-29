@@ -22,6 +22,16 @@
     .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.service{min-height:255px;position:relative;overflow:hidden}.service:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:-60px;bottom:-70px;background:var(--glow);filter:blur(3px);opacity:.18}.icon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:rgba(167,139,250,.13);font-size:21px;margin-bottom:23px}.service h3{font:600 20px "Space Grotesk";margin:0 0 9px}.service p{color:var(--muted);font-size:13px;margin:0 0 20px}.tag{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:5px 9px;font-size:10px;color:#c7cbe0;margin:3px 3px 0 0}
     .projectgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.project{min-height:210px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#1b1d38,#101c2b);position:relative;overflow:hidden}.project:nth-child(2){background:linear-gradient(135deg,#2a1838,#111827)}.project:nth-child(3){background:linear-gradient(135deg,#102d37,#141a2d)}.project:nth-child(4){background:linear-gradient(135deg,#302044,#151827)}.project .num{font:600 12px "Space Grotesk";color:#c4b5fd}.project h3{font:600 25px "Space Grotesk";margin:0}.project p{font-size:13px;color:#c2c7d7;max-width:430px;margin:8px 0 0}
     .cta{background:linear-gradient(110deg,rgba(124,58,237,.23),rgba(6,182,212,.12));border:1px solid rgba(167,139,250,.25);border-radius:24px;padding:42px;display:flex;justify-content:space-between;align-items:center;gap:25px}.cta h2{font:700 clamp(28px,4vw,42px)/1.1 "Space Grotesk";margin:0 0 10px}.cta p{color:var(--muted);font-size:14px;margin:0}
+
+    .game-launch{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;overflow:hidden;background:linear-gradient(125deg,rgba(124,58,237,.20),rgba(6,182,212,.10)),rgba(255,255,255,.025);border:1px solid rgba(167,139,250,.25);border-radius:22px;padding:30px}
+    .game-launch h3{font:700 clamp(27px,4vw,38px)/1.1 "Space Grotesk";letter-spacing:-.04em;margin:10px 0}
+    .game-launch p{color:var(--muted);font-size:14px;max-width:570px;margin:0 0 18px}
+    .game-pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}.game-pill{font-size:10px;letter-spacing:.07em;border:1px solid var(--line);border-radius:30px;padding:6px 10px;color:#d8d9e8}
+    .game-art{min-height:245px;border-radius:18px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:23px;background:radial-gradient(circle at 72% 20%,rgba(255,221,151,.95) 0 4%,rgba(255,196,112,.27) 5% 13%,transparent 28%),linear-gradient(180deg,#263d57 0%,#304d54 42%,#172c32 73%,#0c171c 100%)}
+    .game-art:before{content:"";position:absolute;left:-10%;right:-10%;bottom:0;height:61%;background:linear-gradient(145deg,transparent 0 27%,#203a37 28% 40%,transparent 41%),linear-gradient(35deg,#0d242a 0 32%,transparent 33%),linear-gradient(160deg,transparent 0 30%,#142b2a 31% 57%,transparent 58%);opacity:.95}
+    .game-art:after{content:"";position:absolute;left:12%;right:12%;bottom:15%;height:27%;border-radius:50% 50% 0 0;background:linear-gradient(180deg,rgba(116,192,174,.55),rgba(20,75,73,.12));filter:blur(2px);border-top:2px solid rgba(183,226,204,.55)}
+    .game-art-label{position:relative;z-index:1;text-shadow:0 2px 14px #000;font-family:"Space Grotesk";font-weight:700;letter-spacing:.12em}.game-art-label strong{display:block;font-size:clamp(22px,3vw,34px);line-height:1}.game-art-label span{display:block;font-size:10px;color:#d9e8df;margin-top:8px;letter-spacing:.22em}
+    @media(max-width:800px){.game-launch{grid-template-columns:1fr;padding:20px}.game-art{min-height:205px}}
     footer{padding:28px 0 38px;border-top:1px solid var(--line);color:#7f879f;font-size:12px}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
     [data-si]{display:none}body.si [data-en]{display:none}body.si [data-si]{display:initial}body.si .links [data-si],body.si p[data-si],body.si h1[data-si],body.si h2[data-si],body.si h3[data-si],body.si span[data-si]{display:block}
     @media(max-width:800px){.links{display:none}.hero{grid-template-columns:1fr;padding:65px 0 40px;gap:5px}.visual{min-height:340px}.orb{width:270px}.orbit{width:320px;height:320px}.orbit.two{width:370px;height:370px}.fc1{right:2%}.fc2{left:2%}.sectionhead{display:block}.sectionhead p{margin-top:15px}.cards{grid-template-columns:1fr}.aboutgrid{grid-template-columns:1fr}.projectgrid{grid-template-columns:1fr}.cta{display:block;padding:30px}.cta .btn{margin-top:22px}}
@@ -31,7 +41,7 @@
 <body>
   <header class="wrap nav">
     <a class="logo" href="#">KUSHAN<span>.</span></a>
-    <nav class="links"><a href="#about"><span data-en>About</span><span data-si>මා ගැන</span></a><a href="#services"><span data-en>What I do</span><span data-si>සේවාවන්</span></a><a href="#work"><span data-en>Selected work</span><span data-si>නිර්මාණ</span></a><a href="#contact"><span data-en>Contact</span><span data-si>සම්බන්ධ වන්න</span></a></nav>
+    <nav class="links"><a href="#about"><span data-en>About</span><span data-si>මා ගැන</span></a><a href="#services"><span data-en>What I do</span><span data-si>සේවාවන්</span></a><a href="#games"><span data-en>Games</span><span data-si>ක්‍රීඩා</span></a><a href="#work"><span data-en>Selected work</span><span data-si>නිර්මාණ</span></a><a href="#contact"><span data-en>Contact</span><span data-si>සම්බන්ධ වන්න</span></a></nav>
     <div class="navright"><button class="lang" id="langBtn" type="button">සිංහල</button></div>
   </header>
   <main>
@@ -64,6 +74,20 @@
       </div>
     </div></section>
 
+
+    <section id="games"><div class="wrap">
+      <div class="sectionhead"><div><div class="kicker">03 / INTERACTIVE WORLD</div><h2 data-en>Play my game.</h2><h2 data-si>මගේ ක්‍රීඩාව අත්විඳින්න.</h2></div><p data-en>Explore an original browser game inspired by ancient Sri Lanka. Walk through a village, meet its people and discover its world.</p><p data-si>පුරාණ ශ්‍රී ලංකාවෙන් ආභාසය ලැබූ මගේම browser game එකක් අත්විඳින්න. ගමක ඇවිදින්න, ගම්වැසියන් හමුවන්න සහ එහි ලෝකය ගවේෂණය කරන්න.</p></div>
+      <div class="game-launch">
+        <div><div class="kicker">FEATURED GAME · PHASE 01</div><h3>Ancient Lanka:<br><span class="gradient">The Lost Kingdom</span></h3>
+          <p data-en>A 3D village adventure set near ancient Anuradhapura. Explore the tank, paddy fields, homes and village life, and speak with characters in Sinhala.</p>
+          <p data-si>පුරාණ අනුරාධපුරයට නුදුරු ගම්මානයක සිදුවන 3D වික්‍රමාන්විතයක්. වැව, කුඹුරු, නිවාස සහ ගම්මානය ගවේෂණය කර සිංහලෙන් චරිත සමඟ කතා කරන්න.</p>
+          <div class="game-pills"><span class="game-pill">3D OPEN WORLD</span><span class="game-pill">SINHALA DIALOGUE</span><span class="game-pill">BROWSER GAME</span></div>
+          <a class="btn primary" href="games/ancient-lanka/"><span data-en>Play Ancient Lanka ↗</span><span data-si>Ancient Lanka ක්‍රීඩා කරන්න ↗</span></a>
+        </div>
+        <div class="game-art" role="img" aria-label="Stylized landscape representing Ancient Lanka"><div class="game-art-label"><strong>පුරාණ ලංකා</strong><span>THE LOST KINGDOM</span></div></div>
+      </div>
+    </div></section>
+
     <section id="work"><div class="wrap">
       <div class="sectionhead"><div><div class="kicker">03 / SELECTED DIRECTIONS</div><h2 data-en>Things I'm exploring.</h2><h2 data-si>මම අත්හදා බලන ක්ෂේත්‍ර.</h2></div><p data-en>A snapshot of the creative areas I work on. Replace these sample cards with your published projects and links.</p><p data-si>මගේ නිර්මාණ කටයුතු සිදුවන ක්ෂේත්‍ර කිහිපයක්. මෙම උදාහරණ කාඩ්පත් වෙනුවට ඔබේ සැබෑ නිර්මාණ සහ සබැඳි එක් කරන්න.</p></div>
       <div class="projectgrid">
@@ -74,7 +98,7 @@
       </div>
     </div></section>
 
-    <section id="contact"><div class="wrap"><div class="cta"><div><div class="kicker">04 / SAY HELLO</div><h2 data-en>Have an idea? Let's create.</h2><h2 data-si>අලුත් අදහසක් තියෙනවද? එකට නිර්මාණය කරමු.</h2><p data-en>For collaborations, creative projects or digital services, get in touch.</p><p data-si>නිර්මාණ සහයෝගීතා, ව්‍යාපෘති හෝ ඩිජිටල් සේවාවන් සඳහා මා සමඟ සම්බන්ධ වන්න.</p></div><a class="btn primary" href="mailto:YOUR_EMAIL@example.com">Email me ↗</a></div></div></section>
+    <section id="contact"><div class="wrap"><div class="cta"><div><div class="kicker">05 / SAY HELLO</div><h2 data-en>Have an idea? Let's create.</h2><h2 data-si>අලුත් අදහසක් තියෙනවද? එකට නිර්මාණය කරමු.</h2><p data-en>For collaborations, creative projects or digital services, get in touch.</p><p data-si>නිර්මාණ සහයෝගීතා, ව්‍යාපෘති හෝ ඩිජිටල් සේවාවන් සඳහා මා සමඟ සම්බන්ධ වන්න.</p></div><a class="btn primary" href="mailto:YOUR_EMAIL@example.com">Email me ↗</a></div></div></section>
   </main>
   <footer><div class="wrap foot"><span>© <span id="year"></span> KUSHAN KALANA. ALL RIGHTS RESERVED.</span><span>MADE WITH CURIOSITY IN SRI LANKA ✦</span></div></footer>
   <script>
