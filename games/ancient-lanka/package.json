@@ -1,1 +1,9 @@
-{ "name": "ancient-lanka", "version": "0.1.0", "private": true, "type": "module", "scripts": { "start": "npx serve ." } }
+{
+ "name": "ancient-lanka",
+ "version": "1.0.0",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "start": "npx serve ."
+ }
+}

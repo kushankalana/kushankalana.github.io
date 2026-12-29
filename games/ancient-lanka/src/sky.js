@@ -20,7 +20,7 @@ const hex = h => Color3.FromHexString(h);
 const KEYS = K.map(k => [k[0], hex(k[1]), hex(k[2]), hex(k[3]), k[4], hex(k[5]), hex(k[6])]);
 export class Sky {
   constructor(scene, quality) {
-    this.scene = scene; this.hour = 8.2; this.speed = 24 / (26 * 60);                 // one day lasts 26 minutes
+    this.scene = scene; this.hour = 8.2; this.wet = 0; this.speed = 24 / (26 * 60);                 // one day lasts 26 minutes
     const m = this.mat = new BABYLON.ShaderMaterial('sky', scene, { vertexSource: V, fragmentSource: F }, { attributes: ['position'], uniforms: ['worldViewProjection', 'sun', 'zen', 'hor', 'sunc', 't', 'night'] });
     m.backFaceCulling = false; m.disableDepthWrite = true; const dome = this.dome = BABYLON.MeshBuilder.CreateSphere('sky', { diameter: 900, segments: 24 }, scene); dome.material = m; dome.infiniteDistance = true; dome.isPickable = false; dome.applyFog = false; dome.alwaysSelectAsActiveMesh = true;
     this.amb = new BABYLON.HemisphericLight('amb', new Vector3(0, 1, 0), scene); this.amb.specular = Color3.Black();
@@ -32,6 +32,7 @@ export class Sky {
   update(dt, focus, frozen) {
     this.time += dt; if (!frozen) this.hour = (this.hour + dt * this.speed) % 24; const h = this.hour; let i = 0; while (KEYS[i + 1][0] < h) i++; const a = KEYS[i], b = KEYS[i + 1], t = (h - a[0]) / (b[0] - a[0]);
     Color3.LerpToRef(a[1], b[1], t, this.zen); Color3.LerpToRef(a[2], b[2], t, this.hor); Color3.LerpToRef(a[3], b[3], t, this.sunc); this.sun.intensity = a[4] + (b[4] - a[4]) * t; this.sun.diffuse.copyFrom(this.sunc); this.sun.specular.copyFrom(this.sunc); Color3.LerpToRef(a[5], b[5], t, this.amb.diffuse); Color3.LerpToRef(a[6], b[6], t, this.amb.groundColor);
+    const k = this.gloom = (this.gloom || 0) + ((this.wet || 0) - (this.gloom || 0)) * Math.min(1, dt * .4); if (k > .01) { const g = (c, a) => { const m = (c.r + c.g + c.b) / 3 * a; c.r += (m * .94 - c.r) * k * .85; c.g += (m - c.g) * k * .85; c.b += (m * 1.06 - c.b) * k * .85; }; g(this.zen, .95); g(this.hor, .8); g(this.sunc, .9); this.sun.intensity *= 1 - .72 * k; } this.scene.fogDensity = .0052 + .005 * k;
     const w = (h - 6) / 12 * Math.PI, up = Math.sin(w); this.dir.set(Math.cos(w), up * .92, .42).normalize(); this.night = Math.max(0, Math.min(1, (-up + .02) * 5));
     const l = this.dir.clone(); if (up < .06) { if (up < -.02) l.set(-this.dir.x * .6, .62, -this.dir.z + .3); else l.y = .06; l.normalize(); } l.y = Math.max(l.y, .16); l.normalize();
     this.sun.intensity *= up > -.02 && up < .03 ? .4 : 1; this.sun.direction.set(-l.x, -l.y, -l.z);

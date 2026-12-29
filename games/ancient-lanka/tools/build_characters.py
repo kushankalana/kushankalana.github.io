@@ -51,7 +51,7 @@ def shape(c):
     gen = c['sex']; age = c['age']                       # age 0 = young adult, 1 = old
     mus = {'averagemuscle': 1 - abs(c['muscle']), 'maxmuscle': max(c['muscle'], 0), 'minmuscle': max(-c['muscle'], 0)}
     wei = {'averageweight': 1 - abs(c['weight']), 'maxweight': max(c['weight'], 0), 'minweight': max(-c['weight'], 0)}
-    for a, aw in (('young', 1 - age), ('old', age)):
+    for a, aw in ((('child', 1.),) if c.get('child') else (('young', 1 - age), ('old', age))):
         if not aw: continue
         for e, ew in (('caucasian', .52), ('african', .3), ('asian', .18)): v += target(f'{m}{e}-{gen}-{a}') * aw * ew
         for mu, muw in mus.items():
@@ -61,7 +61,7 @@ def shape(c):
                 v += target(f'{m}universal-{gen}-{a}-{mu}-{we}') * k
                 h = c.get('height', 0)
                 if h: v += target(f"{m}height/{gen}-{a}-{mu}-{we}-{'max' if h > 0 else 'min'}height") * k * abs(h)
-                v += target(f'{m}proportions/{gen}-{a}-{mu}-{we}-idealproportions') * k * .5
+                if not c.get('child'): v += target(f'{m}proportions/{gen}-{a}-{mu}-{we}-idealproportions') * k * .5
     for t, w in c.get('face', {}).items():
         for s in ('l-', 'r-') if t.split('/')[1].startswith('*') else ('',):
             v += target(t.replace('*', s)) * w
@@ -226,7 +226,7 @@ def skin(c, v, L):
         col = col * (1 - s[..., None]) + (dark * .7 + base * .15) * s[..., None]
     if c['sex'] == 'male' and c.get('mous'):
         mo = np.clip(1.3 - ((y - (6.77 - .35 * x ** 2)) / .048) ** 2, 0, 1) * np.clip((.31 - x) * 9, 0, 1) * (z > 1.25); col = col * (1 - .85 * mo[..., None]) + dark * .75 * (.7 + .3 * hair[..., None]) * .85 * mo[..., None]
-    sc = np.clip(L['hairf_tex'](P) * 6 + .5, 0, 1); col = col * (1 - sc[..., None] * .9) + dark * .6 * sc[..., None] * .9
+    sc = np.clip(L['hairf_tex'](P) * 6 + .5, 0, 1) * (.3 if c.get('bald') else 1); col = col * (1 - sc[..., None] * .9) + dark * .6 * sc[..., None] * .9
     nails = 0
     if c.get('mark'):                                                          # bead/clay forehead mark is left out on purpose
         pass
@@ -265,9 +265,25 @@ def hairtex():
     im = .62 + .38 * im * (.85 + .15 * np.sin(y * 2 * np.pi)); im = im * (1 + rng.normal(0, .05, (S, S)))
     return Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8)).convert('RGB')
 
+F1 = {'nose/nose-nostrils-width-incr': .35, 'chin/chin-width-incr': .3, 'eyebrows/eyebrows-trans-down': .25, 'mouth/mouth-lowerlip-volume-incr': .35, 'head/head-oval': .4}
+F2 = {'nose/nose-hump-incr': .5, 'cheek/*cheek-bones-incr': .5, 'chin/chin-prominent-incr': .4, 'head/head-rectangular': .5, 'mouth/mouth-angles-up': .3}
+F3 = {'nose/nose-scale-horiz-incr': .5, 'head/head-round': .6, 'cheek/*cheek-volume-incr': .5, 'mouth/mouth-lowerlip-volume-incr': .5}
+W1 = {'mouth/mouth-lowerlip-volume-incr': .4, 'mouth/mouth-angles-up': .3, 'head/head-oval': .6, 'cheek/*cheek-bones-incr': .3}
+W2 = {'head/head-round': .6, 'cheek/*cheek-volume-incr': .4, 'nose/nose-nostrils-width-incr': .3, 'mouth/mouth-angles-up': .5}
+W3 = {'nose/nose-hump-incr': .3, 'chin/chin-prominent-incr': .3, 'head/head-rectangular': .3, 'mouth/mouth-lowerlip-volume-incr': .6, 'eyebrows/eyebrows-trans-down': .2}
+def pl(sex, f, tall, **k): return dict(tall=tall, player=1, sex=sex, age=.12, muscle=.25 if sex == 'male' else 0, weight=-.25 if sex == 'male' else -.1, skin='#b9835c', hair='#17110d', cloth=['#d9c9a4', '#8c3b22', '#e8d8a8'], hem=-4.6 if sex == 'male' else -7.0, shawl=None if sex == 'male' else 'wrap', stubble=.18 if sex == 'male' else 0, mous=0, face=f, brow=1 if sex == 'male' else .8, ear=0 if sex == 'male' else 1, **k)
 PEOPLE = {
- 'player':     dict(tall=1.7, sex='male', age=.12, muscle=.25, weight=-.25, height=.05, skin='#a8734e', hair='#17110d', cloth=['#d9c9a4', '#8c3b22', '#e8d8a8'], hem=-4.6, shawl=None, bun='nape', stubble=.22, mous=0,
-                    face={'nose/nose-nostrils-width-incr': .35, 'chin/chin-width-incr': .3, 'eyebrows/eyebrows-trans-down': .25, 'mouth/mouth-lowerlip-volume-incr': .35, 'head/head-oval': .4}),
+ 'pm1': pl('male', F1, 1.70), 'pm2': pl('male', F2, 1.72), 'pm3': pl('male', F3, 1.68), 'pf1': pl('female', W1, 1.58), 'pf2': pl('female', W2, 1.56), 'pf3': pl('female', W3, 1.60),
+ 'potter': dict(tall=1.55, sex='female', age=.55, muscle=.1, weight=-.1, skin='#92623f', hair='#2a211c', cloth=['#7d6a3c', '#4a3a1c', '#c8a860'], hem=-6.6, shawl='wrap', bun='crown', brow=.9, ear=1, face=W3),
+ 'fisherman': dict(tall=1.65, sex='male', age=.6, muscle=.3, weight=-.6, skin='#7c4f35', hair='#5a5048', cloth=['#5f7a78', '#2f4a4c', '#c9c09a'], hem=-3.4, shawl=None, bun='nape', stubble=.6, mous=1, beard=.45, face={'nose/nose-scale-horiz-incr': .3, 'cheek/*cheek-inner-decr': .5, 'head/head-age-incr': .4, 'eyes/*eye-bag-incr': .4}),
+ 'carpenter': dict(tall=1.69, sex='male', age=.28, muscle=.55, weight=0, skin='#9a6846', hair='#15100c', cloth=['#8f7a52', '#5a4426', '#d8c08a'], hem=-3.9, shawl=None, bun='nape', stubble=.55, mous=1, face=F2),
+ 'monk': dict(tall=1.66, sex='male', age=.75, muscle=-.3, weight=-.2, skin='#a5744f', hair='#6a6058', cloth=['#c8761f', '#a85c14', '#c8761f'], plain=1, hem=-7.4, shawl='monk', bun=None, bald=1, stubble=0, mous=0, face={'head/head-oval': .5, 'head/head-age-incr': .3, 'mouth/mouth-angles-up': .5, 'eyes/*eye-bag-incr': .3}),
+ 'boy': dict(tall=1.22, child=1, sex='male', age=0, muscle=0, weight=0, skin='#a06c48', hair='#17110d', cloth=['#c79a3e', '#7a4a1c', '#f0dca0'], hem=-5.2, shawl='robe', bun=None, brow=.8, face={}),
+ 'girl': dict(tall=1.18, child=1, sex='female', age=0, muscle=0, weight=0, skin='#a87550', hair='#17110d', cloth=['#a8402c', '#6a1f18', '#f0c868'], hem=-6.8, shawl='wrap', bun='nape', brow=.7, ear=1, face={}),
+ 'trader': dict(tall=1.67, sex='male', age=.5, muscle=-.1, weight=.75, skin='#a06d49', hair='#1c1512', cloth=['#3f5f78', '#c99a3a', '#f0dca0'], hem=-6.8, shawl='robe', bun=None, turban='#a8322a', stubble=.4, mous=1, ear=1, neck=1, arm=1, face=F3),
+ 'foreman': dict(tall=1.71, sex='male', age=.45, muscle=.5, weight=.2, skin='#84553a', hair='#14100d', cloth=['#b9a47a', '#8a4a24', '#e0cc98'], hem=-4.4, shawl='sash', bun=None, turban='#c9b382', stubble=.6, mous=1, face={'head/head-square': .5, 'chin/chin-width-incr': .4, 'nose/nose-scale-horiz-incr': .4}),
+ 'officer': dict(tall=1.70, sex='male', age=.68, muscle=0, weight=.15, skin='#ab7a55', hair='#8a8078', cloth=['#efe6cc', '#8f2a20', '#d8a33c'], hem=-7.0, shawl='robe', bun='crown', stubble=.2, mous=1, brow=1.1, ear=1, neck=1, arm=1, face=F2),
+ 'flower': dict(tall=1.57, sex='female', age=.1, muscle=0, weight=-.2, skin='#9f6c49', hair='#17110d', cloth=['#d9a8a0', '#8f3040', '#f6e4b8'], hem=-7.0, shawl='wrap', bun='low', brow=.8, ear=1, neck=1, face=W1),
  'elder':      dict(tall=1.6, sex='male', age=.93, muscle=-.35, weight=-.35, height=-.25, skin='#9c6c4c', hair='#c9c2b6', cloth=['#ece4d0', '#c9a35a', '#a8743a'], hem=-6.6, shawl='robe', bun='nape', stubble=.75, mous=1, beard=1, brow=1.25,
                     face={'nose/nose-hump-incr': .5, 'nose/nose-scale-vert-incr': .4, 'head/head-age-incr': .6, 'head/head-rectangular': .4, 'eyes/*eye-bag-incr': .6}),
  'shopkeeper': dict(tall=1.56, sex='female', age=.42, muscle=-.1, weight=.35, height=-.15, skin='#b07c58', hair='#1a120e', lip='#8a3f38', cloth=['#b5502b', '#5a1f1a', '#e3b55c'], hem=-7.2, shawl='wrap', bun='low', brow=.8, ear=1, neck=1,
@@ -324,7 +340,7 @@ def build(name, c):
     def keep(ids):
         p = V[ids]
         if (p[:, 1] < waist - .3).all() and (p[:, 1] > hem + .9).all() and (np.abs(p[:, 0]) < 2.3).all(): return False
-        if (hairf(p) > .16).all(): return False
+        if (hairf(p) > .16).all() and not c.get('bald'): return False
         return True
     body, vi = from_group(v, G['body'], keep)
     hd = V[vi][:, 1]; th = hd[body.t].mean(1) > 6.2
@@ -369,42 +385,53 @@ def build(name, c):
     if c.get('shawl') == 'wrap':                                                        # breast cloth
         f = lambda r: np.minimum(np.minimum(4.02 - .10 * np.abs(r[:, 0]) - r[:, 1], r[:, 1] - 1.75), 1.75 - np.abs(r[:, 0]))
         cl.append(upper(f, .07, lambda r, ff: np.column_stack([np.arctan2(r[:, 0], r[:, 2]) / np.pi, .13 - .125 * smooth(1.75, 4.0, r[:, 1]) + .0])))
-    if c.get('shawl') in ('robe', 'sash', 'wrap'):                                      # strip over the left shoulder
-        w = {'robe': .95, 'sash': .28, 'wrap': .55}[c['shawl']]
+    def strip():
+        w = {'monk': 1.75, 'robe': .95, 'sash': .28, 'wrap': .55}[c['shawl']]
         # plane through left shoulder (x+) and right hip (x-)
-        nrm = np.array([.80, -.60]); d0 = {'robe': -.55, 'sash': -1.0, 'wrap': -1.1}[c['shawl']]
+        nrm = np.array([.80, -.60]); d0 = {'monk': -1.0, 'robe': -.55, 'sash': -1.0, 'wrap': -1.1}[c['shawl']]
         f = lambda r: np.minimum(np.minimum(w - np.abs(r[:, 0] * nrm[0] + r[:, 1] * nrm[1] - d0 + .0), r[:, 1] - .45), np.minimum(1.95 - np.abs(r[:, 0]), 5.6 - r[:, 1]))
         def uvf(r, ff):
             s = r[:, 0] * nrm[0] + r[:, 1] * nrm[1] - d0; along = r[:, 0] * nrm[1] - r[:, 1] * nrm[0]
-            return np.column_stack([along / 6, .02 + .9 * (s + w) / (2 * w) * (.55 if c['shawl'] == 'robe' else .12)])
+            return np.column_stack([along / 6, .02 + .9 * (s + w) / (2 * w) * (.55 if c['shawl'] in ('robe', 'monk') else .12)])
         cl.append(upper(f, .13 if c['shawl'] == 'wrap' else .10, uvf, .07))
+        return
+    if c.get('shawl') in ('robe', 'sash', 'wrap', 'monk'): strip()
+    if c.get('player'):
+        for nm in (('robe', 'sash') if c['sex'] == 'male' else ()):
+            keepc, cl = cl, []; c['shawl'] = nm; strip(); parts['top_' + nm] = join(cl); cl = keepc
+        c['shawl'] = 'wrap' if c['sex'] == 'female' else None
     if c.get('apron'):                                                                   # leather apron: a cut of the skirt front
         m = lower(waist + .12, hem - .55, .26, .02, (.2, .9)); a = np.arctan2(m.p[:, 0], m.p[:, 2] - J['Hips'][2]); m, _ = clip(m, .95 - np.abs(a)); m.uv[:, 1] = .3 + m.uv[:, 1] * .3; apron = renormal(m)
     # waist knot
     parts['cloth'] = join(cl)
     # ---- hair / beard / turban (tinted, one texture)
-    H = []
-    hc = (J['Head'] + headtop) / 2
-    bun = {'nape': (-.05, -.98), 'low': (-.42, -1.0), 'crown': (.80, -.42), None: (0, -.9)}[c.get('bun')]
-    bp = np.array([0, hc[1] + bun[0], hc[2] + bun[1] * .92])
-    if not turb or True:
-        hm, hvi = from_group(v, G['body'], lambda ids: (hairf(V[ids]) > -.25).any() and V[ids][:, 1].min() > 6.2)
-        m = M(np.column_stack([hm.p, V[hvi]]), hm.n, hm.uv, hm.w, hm.t); m, _ = clip(m, hairf(m.p[:, 3:])); rest = m.p[:, 3:]; ff = hairf(rest)
-        q = m.p[:, :3]; d = q - bp; axis = np.array([0, .25, 1.]); axis /= np.linalg.norm(axis); s = d @ axis; pr = d - s[:, None] * axis
-        ang = np.arctan2(pr[:, 0], pr[:, 1]); m.uv = np.column_stack([ang / np.pi * 2.5, np.linalg.norm(d, axis=1) * .3])
-        m.p = q + m.n * (.012 + (.17 if not turb else .03) * smooth(0, .35, ff) + .02 * np.sin(ang * 22) * smooth(.02, .3, ff))[:, None]; fix_seam(m, 5.); H.append(simplify(renormal(m), 1500))
-    if c.get('bun') and not turb:
-        r = {'nape': .36, 'low': .47, 'crown': .36}[c['bun']]
-        H.append(lathe(bp, [(r * np.sin(a) * (1 + .05 * np.sin(6 * a)), -r * np.cos(a)) for a in np.linspace(.02, np.pi - .02, 12)], 'Head', 20, (1, .95, .8), .25, (0, 0, 2.5, 1)))
-        H.append(torus(bp + (hc - bp) * .42, r * .62, .06, 'Head', tilt=np.pi / 2, uvb=(0, 0, 3, .3)))
-    if c.get('beard'):
-        bl = c['beard']; tgt = lambda P: np.minimum(np.minimum(smooth(6.92, 6.50, P[:, 1] - .50 * np.clip(np.abs(P[:, 0]) - .3, 0, 1)) - .35, (P[:, 2] - .18) * 1.2), (P[:, 1] - 6.05) * 1.) - .9 * np.exp(-((P[:, 0] / .25) ** 2 + ((P[:, 1] - 6.635) / .125) ** 2) ** 2)
-        hm, hvi = from_group(v, G['body'], lambda ids: V[ids][:, 1].min() > 5.9 and V[ids][:, 1].max() < 7.4 and (tgt(V[ids]) > -.3).any() and V[ids][:, 2].min() > .1 and V[ids][:,2].max() < 9)
-        m = M(np.column_stack([hm.p, V[hvi]]), hm.n, hm.uv, hm.w, hm.t); m = subdivide(m); m, _ = clip(m, tgt(m.p[:, 3:])); rest = m.p[:, 3:]; ff = tgt(rest); q = m.p[:, :3]
-        front = smooth(.75, 1.35, rest[:, 2]); low = smooth(6.85, 6.35, rest[:, 1]); grow = smooth(0, .3, ff)
-        m.uv = np.column_stack([rest[:, 0] * 2.2, rest[:, 1] * .8])
-        m.p = q + m.n * (.01 + .10 * bl * grow)[:, None] + np.outer(grow * front * low, [0, -.55 * bl * bl, .16 * bl]); m.p += m.n * (.02 * np.sin(rest[:, 0] * 60) * grow)[:, None]; H.append(simplify(renormal(m), 1300))
-    parts['hair'] = join(H)
+    def hairset(style, turb, beard):
+      H = []
+      hc = (J['Head'] + headtop) / 2
+      bun = {'nape': (-.05, -.98), 'low': (-.42, -1.0), 'crown': (.80, -.42), None: (0, -.9), 'beardonly': (0, -.9)}[style]
+      bp = np.array([0, hc[1] + bun[0], hc[2] + bun[1] * .92])
+      if style != 'beardonly':
+          hm, hvi = from_group(v, G['body'], lambda ids: (hairf(V[ids]) > -.25).any() and V[ids][:, 1].min() > 6.2)
+          m = M(np.column_stack([hm.p, V[hvi]]), hm.n, hm.uv, hm.w, hm.t); m, _ = clip(m, hairf(m.p[:, 3:])); rest = m.p[:, 3:]; ff = hairf(rest)
+          q = m.p[:, :3]; d = q - bp; axis = np.array([0, .25, 1.]); axis /= np.linalg.norm(axis); s = d @ axis; pr = d - s[:, None] * axis
+          ang = np.arctan2(pr[:, 0], pr[:, 1]); m.uv = np.column_stack([ang / np.pi * 2.5, np.linalg.norm(d, axis=1) * .3])
+          m.p = q + m.n * (.012 + (.17 if not turb else .03) * smooth(0, .35, ff) + .02 * np.sin(ang * 22) * smooth(.02, .3, ff))[:, None]; fix_seam(m, 5.); H.append(simplify(renormal(m), 1500))
+      if style and style != 'beardonly' and not turb:
+          r = {'nape': .36, 'low': .47, 'crown': .36}[style]
+          H.append(lathe(bp, [(r * np.sin(a) * (1 + .05 * np.sin(6 * a)), -r * np.cos(a)) for a in np.linspace(.02, np.pi - .02, 12)], 'Head', 20, (1, .95, .8), .25, (0, 0, 2.5, 1)))
+          H.append(torus(bp + (hc - bp) * .42, r * .62, .06, 'Head', tilt=np.pi / 2, uvb=(0, 0, 3, .3)))
+      if beard:
+          bl = beard; tgt = lambda P: np.minimum(np.minimum(smooth(6.92, 6.50, P[:, 1] - .50 * np.clip(np.abs(P[:, 0]) - .3, 0, 1)) - .35, (P[:, 2] - .18) * 1.2), (P[:, 1] - 6.05) * 1.) - .9 * np.exp(-((P[:, 0] / .25) ** 2 + ((P[:, 1] - 6.635) / .125) ** 2) ** 2)
+          hm, hvi = from_group(v, G['body'], lambda ids: V[ids][:, 1].min() > 5.9 and V[ids][:, 1].max() < 7.4 and (tgt(V[ids]) > -.3).any() and V[ids][:, 2].min() > .1 and V[ids][:,2].max() < 9)
+          m = M(np.column_stack([hm.p, V[hvi]]), hm.n, hm.uv, hm.w, hm.t); m = subdivide(m); m, _ = clip(m, tgt(m.p[:, 3:])); rest = m.p[:, 3:]; ff = tgt(rest); q = m.p[:, :3]
+          front = smooth(.75, 1.35, rest[:, 2]); low = smooth(6.85, 6.35, rest[:, 1]); grow = smooth(0, .3, ff)
+          m.uv = np.column_stack([rest[:, 0] * 2.2, rest[:, 1] * .8])
+          m.p = q + m.n * (.01 + .10 * bl * grow)[:, None] + np.outer(grow * front * low, [0, -.55 * bl * bl, .16 * bl]); m.p += m.n * (.02 * np.sin(rest[:, 0] * 60) * grow)[:, None]; H.append(simplify(renormal(m), 1300))
+      return join(H)
+    if c.get('player'):
+        parts['hair_nape'] = hairset('nape' if c['sex'] == 'male' else 'low', None, 0); parts['hair_crown'] = hairset('crown', None, 0); parts['hair_short'] = hairset(None, None, 0)
+        if c['sex'] == 'male': parts['beard'] = hairset('beardonly', None, .5)
+    elif not c.get('bald'): parts['hair'] = hairset(c.get('bun'), turb, c.get('beard'))
     # ---- accessories: colour per part comes from vertex tint, written as uv.x picking a swatch
     acc = []
     def sw(m, i): m.uv = np.column_stack([np.full(len(m.p), (i + .5) / 8), .05 + .9 * (m.uv[:, 1] - m.uv[:, 1].min()) / (np.ptp(m.uv[:, 1]) + 1e-9)]); return m
@@ -459,8 +486,12 @@ def build(name, c):
     bones = [dict(n=b, p=order.index(rig[b]['parent']) if rig[b]['parent'] else -1, h=((J[b] - [0, y0, 0]) * .1).round(5).tolist()) for b in order]
     d = dict(name=name, height=float((headtop[1] - y0) * .1), bones=bones, hair=c['hair'], parts={k: pack(m) for k, m in parts.items()})
     json.dump(d, open(f'{OUT}/{name}.json', 'w'), separators=(',', ':'))
-    skin(c, v, L).save(f'{OUT}/{name}_skin.jpg', quality=86); cloth(c).save(f'{OUT}/{name}_cloth.jpg', quality=84); Image.fromarray((at * 255).astype(np.uint8)).save(f'{OUT}/{name}_acc.jpg', quality=92, subsampling=0)
+    if not c.get('player') or 1: skin(c, v, L).save(f'{OUT}/{name}_skin.jpg', quality=86); cloth(c).save(f'{OUT}/{name}_cloth.jpg', quality=84); Image.fromarray((at * 255).astype(np.uint8)).save(f'{OUT}/{name}_acc.jpg', quality=92, subsampling=0)
     print(name, {k: (len(m.p), len(m.t)) for k, m in parts.items()}, 'height %.2f' % d['height'], os.path.getsize(f'{OUT}/{name}.json') // 1024, 'KB', flush=True)
 
-os.makedirs(OUT, exist_ok=True); hairtex().save(OUT + '/hair.jpg', quality=85)
-for n in (sys.argv[4].split(',') if len(sys.argv) > 4 else PEOPLE): build(n, PEOPLE[n])
+os.makedirs(OUT, exist_ok=True)
+if len(sys.argv) < 5 or 'cloths' in sys.argv[4]:
+    for i, k in enumerate((['#d9c9a4', '#8c3b22', '#e8d8a8'], ['#a8432a', '#4f1a14', '#e3b55c'], ['#3f5f6a', '#22343c', '#d8c490'], ['#6f7a3c', '#3a4420', '#e0cc88'], ['#c98a2c', '#7a3a14', '#f4e0a4'], ['#5d3a4a', '#2c1820', '#d8a878'])): cloth(dict(cloth=k)).save(f'{OUT}/cloth_{i}.jpg', quality=84)
+hairtex().save(OUT + '/hair.jpg', quality=85)
+for n in (sys.argv[4].split(',') if len(sys.argv) > 4 else PEOPLE):
+    if n in PEOPLE: build(n, PEOPLE[n])

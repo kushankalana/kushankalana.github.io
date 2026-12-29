@@ -17,23 +17,27 @@ export class Input {
   flush() { this.k.clear(); this.jump = this.use = false; this.look = [0, 0]; }
 }
 export class Player {
-  constructor(person, col, L, sound) { this.p = person; this.col = col; this.L = L; this.sound = sound; const [x, z, r] = L.spawn; this.pos = new Vector3(x, L.height(x, z), z); this.yaw = r; this.vel = new Vector3(); this.speed = 0; this.vy = 0; this.air = 0; this.grounded = true; this.stepAt = 0; this.y = this.pos.y; this.blocked = null; this.peak = jumpPeak(); }
-  place(x, z, yaw) { this.pos.set(x, this.L.height(x, z), z); this.pos.y = this.col.ground(this.pos, 1); this.y = this.pos.y; this.yaw = yaw; this.vy = 0; this.speed = 0; }
-  get depth() { const h = this.L.height(this.pos.x, this.pos.z), w = this.pos.x < -61 ? this.L.water : .235; return Math.max(0, w - Math.max(h, this.pos.y)); }
+  constructor(person, col, L, sound) { this.act = null; this.p = person; this.col = col; this.L = L; this.sound = sound; const [x, z, r] = L.spawn; this.pos = new Vector3(x, L.height(x, z), z); this.yaw = r; this.vel = new Vector3(); this.speed = 0; this.vy = 0; this.air = 0; this.grounded = true; this.stepAt = 0; this.y = this.pos.y; this.blocked = null; this.peak = jumpPeak(); }
+  world(col, L) { this.col = col; this.L = L; }
+  /** play a working animation for a moment, then call back */
+  perform(clip, sec, then) { this.act = { clip, t: sec, then }; this.speed = 0; }
+  place(x, z, yaw) { const h = this.L.height(x, z); this.pos.set(x, h + 1.2, z); this.pos.y = this.col.ground(this.pos, .5); this.y = this.pos.y; this.yaw = yaw; this.vy = 0; this.speed = 0; }
+  get depth() { const h = this.L.height(this.pos.x, this.pos.z), w = this.L.kind === 'city' ? (Math.abs(this.pos.x - this.L.pond.x) < 19 && Math.abs(this.pos.z - this.L.pond.z) < 12 ? this.L.water : -9) : this.pos.x < -61 ? this.L.water : .235; return Math.max(0, w - Math.max(h, this.pos.y)); }
   update(dt, input, camYaw, active) {
-    let [ax, ay] = active ? input.axis() : [0, 0]; const m = Math.min(1, Math.hypot(ax, ay)), run = active && input.run && m > .5, wet = this.depth; let want = m < .08 ? 0 : run ? 4.9 : m < .55 ? 1.25 : 2.05; want *= 1 - Math.min(.55, wet * .7);
+    if (this.act) { active = false; if ((this.act.t -= dt) <= 0) { const f = this.act.then; this.act = null; f && f(); } }
+    let [ax, ay] = active ? input.axis() : [0, 0]; const m = Math.min(1, Math.hypot(ax, ay)), run = active && input.run && m > .5, wet = this.depth; let want = m < .08 ? 0 : run ? 4.9 : m < .55 ? 1.25 : 2.05; want *= (1 - Math.min(.55, wet * .7)) * (this.load || 1);
     this.speed += (want - this.speed) * (1 - Math.exp(-dt * (want > this.speed ? 7 : 11))); if (this.speed < .03) this.speed = 0;
     if (m >= .08) { const t = camYaw + Math.atan2(-ax, ay); let d = Math.atan2(Math.sin(t - this.yaw), Math.cos(t - this.yaw)); this.yaw += d * (1 - Math.exp(-dt * (this.grounded ? 11 : 4))); }
     const p = this.pos, ox = p.x, oz = p.z, dx = Math.sin(this.yaw) * this.speed * dt, dz = Math.cos(this.yaw) * this.speed * dt, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); this.blocked = null;
     for (let i = 0; i < n; i++) { p.x += dx / n; p.z += dz / n; this.col.resolve(p, .27); }
-    if (p.x > 104 || p.x < -100 || p.z > 114) { this.blocked = p.z > 114 ? 'south' : 'forest'; p.x = Math.min(104, Math.max(-100, p.x)); p.z = Math.min(114, p.z); } if (p.z < -97) p.z = -97;
-    const hn = this.L.height(p.x, p.z); if (p.x < -61 && this.L.water - hn > .95) { p.x = ox; p.z = oz; this.blocked = 'water'; } if (hn - this.L.height(ox, oz) > .9 * Math.hypot(p.x - ox, p.z - oz) + .05 && Math.hypot(p.x - ox, p.z - oz) > 1e-4 && hn > p.y + .5) { p.x = ox; p.z = oz; }
+    const city = this.L.kind === 'city', zs = city ? 117 : 114, zn = city ? -132 : -97; if (p.x > 106 || p.x < -104 || p.z > zs) { this.blocked = p.z > zs ? 'south' : 'forest'; p.x = Math.min(106, Math.max(-104, p.x)); p.z = Math.min(zs, p.z); } if (p.z < zn) { p.z = zn; if (city) this.blocked = 'forest'; }
+    const hn = this.L.height(p.x, p.z); if (this.L.water - hn > .95 && (city || p.x < -61) && p.y < hn + .5) { p.x = ox; p.z = oz; this.blocked = 'water'; } if (hn - this.L.height(ox, oz) > .9 * Math.hypot(p.x - ox, p.z - oz) + .05 && Math.hypot(p.x - ox, p.z - oz) > 1e-4 && hn > p.y + .5) { p.x = ox; p.z = oz; }
     const g = this.col.ground(p, this.grounded ? .45 : .2);
     if (active && input.jump && this.grounded && wet < .5) { this.vy = 4.7; this.grounded = false; this.air = 0; this.sound.step(true, wet > .05); } input.jump = false;
     if (!this.grounded) { this.vy -= 12.6 * dt; p.y += this.vy * dt; this.air += dt; if (p.y <= g && this.vy <= 0) { p.y = g; this.grounded = true; this.sound.step(true, wet > .05); } } else if (p.y - g > .5) { this.grounded = false; this.vy = 0; this.air = .4; } else p.y = g;
     this.y += (p.y - this.y) * (this.grounded ? 1 - Math.exp(-dt * 16) : 1); if (!this.grounded) this.y = p.y;
     const moved = Math.hypot(p.x - ox, p.z - oz) / Math.max(dt, 1e-3), P = this.p, sp = Math.min(this.speed, moved + .4);
-    if (!this.grounded) { P.play('jump', .12); P.at = this.peak - .32 + Math.min(1, this.air / .76) * .62; } else { P.at = undefined; if (sp > 3) P.play('run', .22, sp / clipSpeed('run')); else if (sp > .15) P.play('walk', .22, sp / clipSpeed('walk')); else P.play('idle', .3);
+    if (!this.grounded) { P.play('jump', .12); P.at = this.peak - .32 + Math.min(1, this.air / .76) * .62; } else { P.at = undefined; if (sp > 3) P.play('run', .22, sp / clipSpeed('run')); else if (sp > .15) P.play('walk', .22, sp / clipSpeed('walk')); else P.play(this.act ? this.act.clip : 'idle', .3);
       this.stepAt += sp * dt; if (this.stepAt > (sp > 3 ? 1.35 : .74)) { this.stepAt = 0; this.sound.step(sp > 3, wet > .05); } }
     P.root.position.set(p.x, this.y, p.z); P.root.rotation.y = this.yaw;
   }

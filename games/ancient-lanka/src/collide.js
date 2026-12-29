@@ -1,10 +1,12 @@
 // Simple, exact collision world: turned boxes and upright cylinders in a grid.
 export class Colliders {
-  constructor(heightAt) { this.h = heightAt; this.cells = new Map(); this.cell = 8; }
+  constructor(heightAt) { this.h = heightAt; this.cells = new Map(); this.cell = 8; this.dyn = []; }
   _add(o, r) { const c = this.cell; for (let i = Math.floor((o.x - r) / c); i <= Math.floor((o.x + r) / c); i++) for (let j = Math.floor((o.z - r) / c); j <= Math.floor((o.z + r) / c); j++) { const k = i + ',' + j; (this.cells.get(k) || this.cells.set(k, []).get(k)).push(o); } return o; }
   box(x, z, w, d, rot, y0, y1, only = '') { return this._add({ x, z, hx: w / 2, hz: d / 2, c: Math.cos(rot), s: Math.sin(rot), y0, y1, only }, Math.hypot(w, d) / 2 + .6); }
   cyl(x, z, r, y0, y1, only = '') { return this._add({ x, z, r, y0, y1, only }, r + .6); }
-  near(x, z) { return this.cells.get(Math.floor(x / this.cell) + ',' + Math.floor(z / this.cell)) || []; }
+  near(x, z) { const c = this.cells.get(Math.floor(x / this.cell) + ',' + Math.floor(z / this.cell)) || [], m = this.dyn.filter(o => o.y1 > -5 && Math.abs(o.x - x) < 2 && Math.abs(o.z - z) < 2); return m.length ? [...c, ...m] : c; }
+  /** a person: moves, so it is not in the grid */
+  body(r) { const o = { x: 0, z: 0, r, y0: -9, y1: -9, only: 'walk' }; this.dyn.push(o); return o; }
   /** push a standing person (radius r, feet at p.y) out of walls; step = height that can be stepped onto */
   resolve(p, r, step = .45, tall = 1.55) {
     for (let k = 0; k < 3; k++) for (const o of this.near(p.x, p.z)) {

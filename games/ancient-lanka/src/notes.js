@@ -1,5 +1,13 @@
 // Things to look at. Each note separates what is known from what the game invents.
 export const NOTES = [
+  { id: 'cstupa', region: 'city', x: -9, z: -31, r: 3, title: ['මහාථූපය (රුවන්වැලි සෑය)', 'The Great Stupa (Ruwanwelisaya)'],
+    known: ['දුටුගැමුණු රජු ඉදි කිරීම ආරම්භ කළ බවත්, වැඩකරුවන්ට ගෙවීම් කළ බවත් මහාවංසය කියනවා. ගඩොලින් හැදූ අර්ධගෝලයක්.', 'The Mahavamsa says King Dutugamunu began it and that workers were paid. It is a solid dome of brick.'], made: ['පලංචිය, ප්‍රමාණය සහ සේනගේ චරිතය මනඃකල්පිතයි. සැබෑ සෑය මීට වඩා විශාලයි.', 'The scaffold, the scale and Sena are invented. The real stupa is larger than this one.'] },
+  { id: 'bodhi', region: 'city', x: 64.6, z: -14, r: 3, title: ['ශ්‍රී මහා බෝධිය', 'The Sri Maha Bodhi'],
+    known: ['ක්‍රි.පූ. 3 වැනි සියවසේ සංඝමිත්තා තෙරණිය ගෙනා බෝ ශාඛාවෙන් හැදුණු ගස අදත් අනුරාධපුරයේ තියෙනවා.', 'The tree grown from the branch brought by the nun Sanghamitta in the 3rd century BCE still stands at Anuradhapura.'], made: ['මළුවේ හැඩය සරල කළ අනුමානයක්.', 'The shape of the terrace is a simplified guess.'] },
+  { id: 'pond', region: 'city', x: -58.5, z: -8, r: 3, title: ['ගල් පොකුණ', 'The stone pond'],
+    known: ['අනුරාධපුරයේ ගල් පියගැට සහිත පොකුණු රැසක් හමු වෙනවා. කුට්ටම් පොකුණ වගේ ප්‍රසිද්ධ ඒවා මේ කාලයට සියවස් ගණනකට පස්සේ හැදුවේ.', 'Many stepped stone ponds survive at Anuradhapura. Famous ones such as Kuttam Pokuna were built centuries after this time.'], made: ['ක්‍රි.පූ. 140 දී මෙවැනි පොකුණක් තිබුණාද කියලා අපි දන්නේ නෑ.', 'We do not know whether a pond like this existed in 140 BCE.'] },
+  { id: 'court', region: 'city', x: -51, z: 66, r: 2.6, title: ['රජ සභාව', 'The royal court'],
+    known: ['අනුරාධපුරයේ රාජධානිය සියවස් ගණනාවක් පැවතුණා. ලී ගොඩනැගිලි දිරාපත් වෙලා, ඉතුරු ගල් කණු සහ පදනම් විතරයි.', 'Anuradhapura was a royal capital for many centuries. Its timber halls have rotted away; stone pillars and platforms remain.'], made: ['මේ ශාලාවත්, නන්ද, සිරිනාග සහ කාලත් මනඃකල්පිතයි.', 'This hall, and Nanda, Sirinaga and Kala, are invented.'] },
   { id: 'tank', x: -61, z: 8, r: 5, title: ['ගම් වැව', 'The village tank'],
     known: ['වියළි කලාපයේ ගම් වැව් එකකට එකක් ඇළ මාර්ගවලින් සම්බන්ධ වූ “එල්ලංගා” පද්ධති ලෙස හැදුවා. ඉහළ වැවෙන් පිටවන වතුර පහළ වැවට එකතු වෙනවා.', 'Dry-zone village tanks were built as linked cascades (ellangawa): water leaving one tank is caught again by the next one below.'], made: ['මේ වැවත්, ගමත් මනඃකල්පිතයි.', 'This tank and this village are invented.'] },
   { id: 'house', x: 14.2, z: 52, r: 3.2, title: ['මැටි ගෙය', 'The clay house'],

@@ -2,7 +2,8 @@
 const L = (si, en) => [si, en];
 const pick = (m, key, list) => { const n = m.count[key] = (m.count[key] ?? -1) + 1; return list[n % list.length]; };       // walks the list, so a line never repeats back to back
 export const freshMemory = () => ({ met: {}, asked: {}, count: {}, origin: null, promise: false, bribe: false, legend: false, read: {}, home: false });
-export const metCount = m => Object.keys(m.met).length;
+export const CORE = ['elder', 'shopkeeper', 'farmer', 'blacksmith', 'guard'];
+export const metCount = m => CORE.filter(k => m.met[k]).length;
 const from = { ruhuna: L('රුහුණ', 'Ruhuna'), malaya: L('මලය රට', 'the hill country'), port: L('මහාතිත්ථය', 'the port of Mahatittha') };
 const late = h => h >= 18.5 || h < 5;
 
@@ -26,7 +27,7 @@ export const PEOPLE = {
       legend0: { say: [L('හොඳයි. කතාවක් කියන්නේ අහන්න හිත තියෙන වෙලාවට.', 'Very well. A story is for when the heart is ready to listen.')], next: 'hub' },
       legend2: { do: m => { m.asked.legend = m.legend = true; }, say: [L('ගිනිකොන පැත්තේ, වනය අද්දර ලොකු ගලක් තියෙනවා. ගල යට, අකුරු කීපයක් කොටලා.', 'To the south-east, at the forest’s edge, stands a great rock. Under it, someone has cut letters.'), L('කෙටුවේ කවුද, ඇයි කියලා දන්න කෙනෙක් අද නෑ. මගේ සීයා කිව්වේ ඒක රෑට බලන්න එපා කියලා.', 'Who cut them, and why, nobody now knows. My grandfather told me never to look at it by night.'), L('ඒත්… දවල්ට බලන්න එපා කියලා එයා කිව්වේ නෑ නේ.', 'Then again… he never said anything about the daytime.')], next: 'hub' },
       where: { say: [L('පාරේ නැගෙනහිරට හැරිලා, ගෙවල් පහු කරලා, වනය අද්දරට යන්න. අඩිපාර ගල ළඟට යනවා.', 'Turn east off the road, pass the houses, go on to the forest’s edge. The footpath leads to the rock.')], next: 'hub' },
-      stay: { say: m => [L('හිස් ගෙයක් නම් තියෙනවා. වහල පරණයි, ඒත් වැස්සෙන් බේරෙන්න පුළුවන්.', 'There is an empty house. The roof is old, but it keeps the rain off.'), L(`ඒත් මුලින් ගමේ අය හම්බවෙලා එන්න. වෙළෙන්දිය, ගොවියා, කම්මල්කාරයා, දොරටුවේ මුරකාරයා. (${metCount(m)}/5)`, `But meet the others first: the shopkeeper, the farmer, the blacksmith, the guard at the gate. (${metCount(m)}/5)`)], next: 'hub' },
+      stay: { say: m => [L('හිස් ගෙයක් නම් තියෙනවා. වහල පරණයි, ඒත් වැස්සෙන් බේරෙන්න පුළුවන්.', 'There is an empty house. The roof is old, but it keeps the rain off.'), L(`ඒත් මුලින් ගමේ අය හම්බවෙලා එන්න. වෙළෙන්දිය, ගොවියා, කම්මල්කාරයා, දොරටුවේ මුරකාරයා.`, `But meet the others first: the shopkeeper, the farmer, the blacksmith, the guard at the gate.`)], next: 'hub' },
       allmet: { do: m => m.home = true, say: [L('හැමෝම හම්බ වුණා කියලා ආරංචියි. අනුලා කිව්වා ඔයා හොඳ ළමයෙක් වගේ කියලා.', 'I hear you have met everyone. Anula says you seem a decent boy.'), L('එහෙනම් දකුණු කෙළවරේ ගෙදර පදිංචි වෙන්න පුතේ. හෙට ඉඳන් ඔයත් මේ ගමේ කෙනෙක්.', 'Then make your home in the house at the south end, son. From tomorrow you too are one of this village.')], opts: [[L('බොහොම ස්තුතියි සීයේ.', 'Thank you so much, Seeya.'), 'welcome']] },
       welcome: { say: [L('ස්තුතිය මට නෙවෙයි. වැවට වතුර ටිකක්, බැම්මට පස් ටිකක්, අසල්වැසියට අතක්. ඒක තමයි මෙහේ කුලිය.', 'Do not thank me. A little water for the tank, a little earth for the bund, a hand for your neighbour. That is the rent here.')], end: 'chapter' },
       bye: { say: m => [pick(m, 'elderbye', [L('යන ගමන් වැව දිහාත් බලාගෙන යන්න. හිතට හොඳයි.', 'Look at the tank as you go. It is good for the mind.'), L('පරිස්සමින් පුතේ.', 'Go carefully, son.')])], end: true },
@@ -102,14 +103,16 @@ export const PEOPLE = {
     } },
 };
 
-/** Runs one conversation: hand it a memory and it yields lines and choices. */
+/** Runs one conversation: hand it a memory and it yields lines and choices. `story` adds quests, work and trade on top. */
 export class Talk {
-  constructor(id, mem, hour) { this.id = id; this.p = PEOPLE[id]; this.m = mem; this.hour = hour; this.done = null; this.go(this.p.start(mem, hour)); mem.met[id] = true; }
-  go(k) { const n = this.node = this.p.nodes[k]; this.key = k; n.do && n.do(this.m); this.lines = (typeof n.say === 'function' ? n.say(this.m, this.hour) : n.say || []).slice(); this.i = 0; if (!this.lines.length) this.settle(); }
+  constructor(id, mem, hour, story = null) { this.id = id; this.p = PEOPLE[id]; this.m = mem; this.hour = hour; this.done = null; this.story = story; this.extra = story ? story.nodes(id) : {}; const base = this.p.start(mem, hour), s = story?.start(id, base) || base; mem.met[id] = true; this.go(s); }
+  find(k) { if (k === 'topics') return { opts: m => [...this.base(m).filter(o => o[1] !== 'bye'), [L('වෙන දෙයක්.', 'Something else.'), 'hub']] }; return this.extra[k] || this.p.nodes[k]; }
+  base(m) { const o = this.p.nodes.hub.opts; return (typeof o === 'function' ? o(m) : o).filter(Boolean); }
+  go(k) { if (this.p.nodes[this.key] && this.inTopics && k === 'hub') k = 'topics'; if (k === 'topics') this.inTopics = true; const n = this.node = this.find(k); this.key = k; n.do && n.do(this.m, this.story?.g); this.lines = (typeof n.say === 'function' ? n.say(this.m, this.hour) : n.say || []).slice(); this.i = 0; if (!this.lines.length) this.settle(); }
   get line() { return this.lines[this.i]; }
-  settle() { const n = this.node; this.opts = null; if (n.opts) this.opts = (typeof n.opts === 'function' ? n.opts(this.m) : n.opts).filter(Boolean); }
+  settle() { const n = this.node; this.opts = null; if (n.opts) { this.opts = (n === this.p.nodes.hub && this.story ? this.story.hub(this.id, this.base(this.m)) : typeof n.opts === 'function' ? n.opts(this.m) : n.opts).filter(Boolean); } }
   /** advance; returns false when the conversation is over */
   next() { if (this.i < this.lines.length - 1) { this.i++; return true; } const n = this.node; if (n.end) { this.done = n.end; return false; } if (n.next) { this.go(n.next); return true; } this.settle(); return true; }
-  get waiting() { if (this.i < this.lines.length - 1) return false; const n = this.node; if (n.opts && !this.opts) this.settle(); if (n.next && !n.end) { const t = this.p.nodes[n.next]; if (!t.say && t.opts) { this.node = t; this.settle(); } } return !!this.opts; }
-  choose(i) { const k = this.opts[i][1]; this.opts = null; this.go(k); }
+  get waiting() { if (this.i < this.lines.length - 1) return false; const n = this.node; if (n.opts && !this.opts) this.settle(); if (n.next && !n.end) { const k = this.inTopics && n.next === 'hub' ? 'topics' : n.next, t = this.find(k); if (!t.say && t.opts) { this.node = t; this.key = k; this.settle(); } } return !!this.opts; }
+  choose(i) { const k = this.opts[i][1]; this.opts = null; if (this.key === 'topics' && k === 'hub') { this.inTopics = false; this.key = null; this.node = this.p.nodes.hub; this.lines = [L('හ්ම්, කියන්න.', 'Yes, go on.')]; this.i = 0; return; } this.go(k); }
 }

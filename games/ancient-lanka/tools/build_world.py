@@ -1,32 +1,20 @@
 #!/usr/bin/env python3
 """Bakes the village: height map, painted ground, tiling textures.   python3 build_world.py <out dir>
 Map: x = east, -z = north, metres. The same layout.json is read by the game, so art and gameplay always agree."""
-import sys, os, json, base64
-import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
-from scipy.ndimage import gaussian_filter, map_coordinates
-OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); rng = np.random.default_rng(11)
-SIZE = 300; N = 301; TEX = 2048
-S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-L = lambda a, b, t: a + (b - a) * t
-def tnoise(n, f, slope=1.8, seed=0, ax=1., ay=1.):
-    """tileable noise with a 1/f spectrum starting at frequency f"""
-    r = np.random.default_rng(seed); k = np.fft.fftfreq(n) * n; kx, ky = np.meshgrid(k / ax, k / ay); m = np.hypot(kx, ky); a = np.where(m >= f, (np.maximum(m, 1e-6) / f) ** -slope, 0)
-    z = np.fft.ifft2(a * np.exp(2j * np.pi * r.random((n, n)))).real; return z / z.std()
-def hexc(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255.
-def save(name, a, q=86): Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/{name}', quality=q)
-def normal(name, h, k, q=88):
-    dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k; dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k; n = np.dstack([-dx, dy, np.ones_like(h)]); n /= np.linalg.norm(n, axis=2, keepdims=True); save(name, n * .5 + .5, q)
+from worldlib import *
+os.makedirs(OUT, exist_ok=True)
 
 # ---------------------------------------------------------------- layout
 road_x = lambda z: 5 * np.sin(z / 35.)
-layout = dict(size=SIZE, water=2.35, spawn=[4.5, 104, 3.14159],
+layout = dict(kind='village', size=SIZE, water=2.35, spawn=[4.5, 104, 3.14159],
   tank=dict(x=-99, z=4, rx=34, rz=58), bund=dict(x=-61, z0=-62, z1=66, h=4.3),
   paddies=[[-52, -33, -38, -14], [-31, -13, -38, -14], [-52, -33, -11, 1], [-31, -13, -11, 1], [-52, -33, 9, 30], [-31, -13, 9, 30], [-52, -33, 33, 50], [-31, -13, 33, 50]],
   houses=[dict(x=17, z=52, w=7, d=5, r=-1.57), dict(x=-14, z=66, w=6.4, d=4.8, r=1.45), dict(x=27, z=72, w=6, d=4.6, r=-2.2), dict(x=34, z=24, w=7.4, d=5.2, r=-1.75), dict(x=40, z=2, w=6.2, d=4.8, r=-1.4), dict(x=-19, z=-52, w=6.6, d=5, r=1.3), dict(x=36, z=-56, w=6.8, d=5, r=-1.1), dict(x=-16, z=-73, w=6, d=4.6, r=1.75)],
-  shop=dict(x=13.5, z=20, r=-1.57), smithy=dict(x=16.5, z=-36, r=-1.57), nuga=dict(x=17, z=-6), well=dict(x=27, z=40), gate=dict(x=-1.5, z=-98), stupa=dict(x=78, z=-22), rock=dict(x=86, z=56), sluice=dict(x=-56, z=5), threshing=dict(x=-7.5, z=38))
-Y, X = np.mgrid[0:N, 0:N].astype(float); x = X - SIZE / 2; z = Y - SIZE / 2
+  shop=dict(x=13.5, z=20, r=-1.57), smithy=dict(x=16.5, z=-36, r=-1.57), pottery=dict(x=-17, z=88, r=1.57), carpentry=dict(x=29, z=-76, r=-1.57), nuga=dict(x=17, z=-6), well=dict(x=27, z=40), gate=dict(x=-1.5, z=-98), stupa=dict(x=78, z=-22), rock=dict(x=86, z=56), sluice=dict(x=-56, z=5), threshing=dict(x=-7.5, z=38))
+rng = np.random.default_rng(11)
 big = gaussian_filter(rng.normal(size=(N, N)), 14, mode='reflect'); big /= big.std(); mid = gaussian_filter(rng.normal(size=(N, N)), 4); mid /= mid.std()
+layout['paths'] = [(4, 52, 13, 52), (4, 66, -10, 66), (4, 60, 24, 70), (5, 24, 30, 24), (3, 2, 37, 2), (-4, -52, -15, -52), (-4, -56, 32, -56), (-3, -73, -12, -73), (3, -2, 30, -10), (30, -10, 64, -22), (14, 38, 27, 40), (4, 36, 14, 38), (0, 5, -10, 5), (-10, 7.4, -56, 7.4), (36, -56, 60, -34), (34, 26, 60, 44), (60, 44, 80, 50), (-10, 36, 0, 36), (3, 84, -12, 88), (-4, -74, 25, -76), (14, -34, -3, -36), (30, -10, 30, -4), (12, 20, 4, 20), (-61, 8, -61, 60), (-61, 8, -61, -56), (12, -5, 3, -4), (26, 41, 26, 60)]
+paths = layout['paths']; sheds = layout['houses'] + [layout[k] for k in ('shop', 'smithy', 'pottery', 'carpentry')]
 def height(x, z, big, mid):
     edge = np.maximum(np.abs(x + 0) - 98, np.abs(z) - 104); far = S(0, 45, edge)
     h = .55 + .28 * big + .07 * mid + far * (3.2 + 2.2 * big)
@@ -39,27 +27,22 @@ def height(x, z, big, mid):
     for a, c, d, f in layout['paddies']: h = np.where((x > a) & (x < c) & (z > d) & (z < f), .12 + (.05 if z is None else 0), h)
     can = np.minimum(np.where((x > -57) & (x < -10), np.abs(z - 5), 99), np.where((z > -40) & (z < 52), np.abs(x + 54.2), 99)); h = L(np.minimum(h, -.05), h, S(.6, 1.3, can))
     rd = np.abs(x - road_x(z)); fl = S(7, 2.5, rd) * S(150, 100, np.abs(z)); h = L(h, .52 + far * (1.5), fl)
-    for q in layout['houses'] + [layout['shop'], layout['smithy']]: h = L(.62, h, S(4.6, 8.5, np.hypot(x - q['x'], z - q['z'])))
+    for q in sheds: h = L(.62, h, S(4.6, 8.5, np.hypot(x - q['x'], z - q['z'])))
     n = layout['nuga']; h = L(.6, h, S(6, 12, np.hypot(x - n['x'], z - n['z']))); return h
 H = height(x, z, big, mid)
-q = np.round((H + 4) / 20 * 65535).astype('<u2'); layout['heights'] = dict(n=N, lo=-4, range=20, data=base64.b64encode(q.tobytes()).decode())
+pack(layout, H)
 
 # ---------------------------------------------------------------- painted ground
-n = TEX; yy, xx = np.mgrid[0:n, 0:n]; px = (xx + .5) / n * SIZE - SIZE / 2; pz = (yy + .5) / n * SIZE - SIZE / 2
-samp = lambda a: map_coordinates(a, [(pz + SIZE / 2), (px + SIZE / 2)], order=1, mode='nearest'); hh = samp(H)
-n1, n2, n3 = tnoise(n, 4, 1.6, 1), tnoise(n, 30, 1.4, 2), tnoise(n, 160, 1.1, 3)
-wx = px + .5 * n2; wz = pz + .5 * np.roll(n2, 300, 0)
+hh = samp(H)
 grass = L(hexc('#6f7a35'), hexc('#8d8a44'), S(-1.2, 1.4, n1)[..., None]); grass = L(grass, hexc('#4f6428'), (S(.2, 1.6, n2) * .6)[..., None])
 litter = L(hexc('#5c4a2c'), hexc('#46411f'), S(-1, 1, n2)[..., None]); earth = L(hexc('#a9744a'), hexc('#8d5c38'), S(-1, 1.3, n2)[..., None]); red = L(hexc('#b5794b'), hexc('#c48f60'), S(-1, 1, n1)[..., None])
 edge = np.maximum(np.abs(px) - 88, np.abs(pz) - 98); forest = S(-6, 10, edge + 4 * n1) * (1 - S(-50, -60, px) * S(70, 60, np.abs(pz - 4)))
 col = L(grass, litter, forest[..., None])
 def lay(m, c): 
     global col; col = L(col, c, np.clip(m, 0, 1)[..., None])
-def seg(ax, az, bx, bz): t = np.clip(((wx - ax) * (bx - ax) + (wz - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2), 0, 1); return np.hypot(wx - ax - t * (bx - ax), wz - az - t * (bz - az))
 rd = np.abs(wx - road_x(wz)); lay(S(4.4, 2.2, rd + .5 * n2), earth); lay(S(2.6, 1.4, rd + .3 * n2) * .8, red); lay(S(.35, .15, np.abs(rd - .95)) * .22, hexc('#7d5232'))
-paths = [(4, 52, 13, 52), (4, 66, -10, 66), (4, 60, 24, 70), (5, 24, 30, 24), (3, 2, 37, 2), (-4, -52, -15, -52), (-4, -56, 32, -56), (-3, -73, -12, -73), (3, -2, 30, -10), (30, -10, 64, -22), (14, 38, 27, 40), (4, 36, 14, 38), (0, 5, -10, 5), (-10, 7.4, -56, 7.4), (36, -56, 60, -34), (34, 26, 60, 44), (60, 44, 80, 50), (-10, 36, 0, 36)]
 for p in paths: lay(S(1.7, .7, seg(*p) + .3 * n2) * .9, earth)
-for h in layout['houses'] + [layout['shop'], layout['smithy']]: lay(S(7.2, 4.2, np.hypot(wx - h['x'], wz - h['z']) + .6 * n2), red)
+for h in sheds: lay(S(7.2, 4.2, np.hypot(wx - h['x'], wz - h['z']) + .6 * n2), red)
 u = layout['nuga']; lay(S(11, 5, np.hypot(wx - u['x'], wz - u['z']) + n2), earth); lay(S(9, 3, np.hypot(wx - u['x'], wz - u['z']) + 2 * n3) * .35, hexc('#6b5a34'))
 t_ = layout['threshing']; lay(S(4.6, 4.0, np.hypot(wx - t_['x'], wz - t_['z'])), hexc('#c9a26a'))
 s = layout['stupa']; lay(S(15, 12.5, np.hypot(px - s['x'], pz - s['z'])), L(hexc('#d9c7a0'), hexc('#cbb58a'), S(-1, 1, n2)[..., None]))
@@ -69,7 +52,7 @@ b = np.abs(px - layout['bund']['x'] - 3 * np.sin(pz / 28)); lay(S(1.5, .8, b + .
 for a, c, d, f in layout['paddies']:
     m = (px > a) & (px < c) & (pz > d) & (pz < f); lay(m * 1., L(hexc('#5a4a30'), hexc('#4a4a2a'), S(-1, 1, n2)[..., None]))
 can = np.minimum(np.where((px > -57) & (px < -10), np.abs(pz - 5), 99), np.where((pz > -40) & (pz < 52), np.abs(px + 54.2), 99)); lay(S(1.1, .7, can), hexc('#4d4229'))
-gy, gx = np.gradient(gaussian_filter(hh, 2)); slope = np.hypot(gx, gy) / (SIZE / n); lay(S(.7, 1.1, slope) * .5, earth)
+gy, gx = np.gradient(gaussian_filter(hh, 2)); slope = np.hypot(gx, gy) / (SIZE / TEX); lay(S(.7, 1.1, slope) * .5, earth)
 col *= (1 + .05 * n3 + .05 * n2)[..., None]
 col = col * (1 - .10 * S(.5, 1.5, n2)[..., None]); save('ground.jpg', col, 84)
 
@@ -108,6 +91,11 @@ g = tnoise(n, 5, 1.35, 17, 1, 4); ck = S(.03, 0, cracks(n, 60, 21)); w = L(hexc(
 g = tnoise(n, 4, 1.4, 19); w = L(hexc('#6e675c'), hexc('#a39a8a'), S(-1.8, 1.8, g)[..., None]); w = L(w, hexc('#4b4a44'), (S(.7, 1.6, tnoise(n, 6, 1.5, 20)) * .6)[..., None]); w = L(w, hexc('#b9b48c'), (S(1.1, 1.9, tnoise(n, 9, 1.4, 22)) * .6)[..., None]); save('stone.jpg', w * (1 + .06 * tnoise(n, 90, .8, 23)[..., None])); normal('stone_n.jpg', g + .25 * tnoise(n, 40, 1., 24), .8)
 g = tnoise(n, 3, 1.5, 25); w = L(hexc('#d8cfba'), hexc('#f4eedf'), S(-1.5, 1, g)[..., None]); w = L(w, hexc('#8b8872'), (S(1.1, 2.4, tnoise(n, 3, 1.7, 26)) * .28)[..., None]); save('plaster.jpg', w)
 u, v = xx * 24, yy * 24; chk = (np.floor(u) + np.floor(v)) % 2; f = np.where(chk > 0, np.abs(np.sin(np.pi * (u % 1))), np.abs(np.sin(np.pi * (v % 1)))); w = L(hexc('#8c6c3c'), hexc('#d6b878'), (f ** .5)[..., None]) * (1 + .06 * tnoise(n, 20, 1, 27)[..., None]); save('weave.jpg', w); 
+# clay roof tiles and brickwork
+rows = 8; r_ = yy * rows; k_ = xx * 10 + .5 * (np.floor(r_) % 2); fr, fk = r_ % 1, k_ % 1; idn = np.random.default_rng(5).random((rows, 10))[np.floor(r_).astype(int) % rows, np.floor(k_).astype(int) % 10]
+curve = np.abs(fk - .5) * 2; th = S(1, .82, curve) * (.55 + .45 * fr); c = L(hexc('#8a4526'), hexc('#bf6c40'), idn[..., None]) * (.5 + .55 * th[..., None]) * (1 + .06 * tnoise(n, 30, 1.2, 40)[..., None]); c = L(c, hexc('#5d5a44'), (S(.5, 1.8, tnoise(n, 4, 1.7, 41)) * .5)[..., None]); save('tile.jpg', c); normal('tile_n.jpg', th * 2, 1.)
+rows = 10; r_ = yy * rows; k_ = xx * 4 + .5 * (np.floor(r_) % 2); fr, fk = r_ % 1, k_ % 1; idn = np.random.default_rng(6).random((rows, 4))[np.floor(r_).astype(int) % rows, np.floor(k_).astype(int) % 4]
+bk = S(0, .09, np.minimum(fr, 1 - fr)) * S(0, .03, np.minimum(fk, 1 - fk)); c = L(hexc('#94522f'), hexc('#c07a4e'), idn[..., None]) * (1 + .07 * tnoise(n, 24, 1.2, 42)[..., None]); c = L(hexc('#8d7a5c'), c, bk[..., None]); save('brick.jpg', c); normal('brick_n.jpg', bk * 1.4 + .2 * tnoise(n, 40, 1.1, 43), .9)
 # ---------------------------------------------------------------- leaves (alpha)
 def leaf_img(w, h): return Image.new('RGBA', (w * 2, h * 2), (0, 0, 0, 0))
 def bleed(im, size):

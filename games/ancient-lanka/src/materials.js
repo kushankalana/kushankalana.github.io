@@ -11,7 +11,7 @@ class WindPlugin extends BABYLON.MaterialPluginBase {
 export function materials(scene, q) {
   const M = {}, tx = (n, s = 1) => { const t = new Texture(W + n, scene); t.anisotropicFilteringLevel = q.high ? 8 : 4; t.uScale = t.vScale = s; return t; };
   const solid = (n, tex, bump, spec = .04, lvl = 1, em = 0) => { const m = M[n] = new StandardMaterial(n, scene); m.diffuseTexture = tx(tex + '.jpg'); if (bump && q.bump) { m.bumpTexture = tx(tex + '_n.jpg'); m.bumpTexture.level = lvl; m.invertNormalMapX = false; } m.specularColor = new Color3(spec, spec, spec); m.specularPower = 24; return m; };
-  solid('mud', 'mud', 1, .02); solid('thatch', 'thatch', 1, .03, 1.2).backFaceCulling = false; solid('wood', 'wood', 1, .06); solid('bark', 'bark', 1, .02, 1.3); solid('stone', 'stone', 1, .06); solid('plaster', 'plaster', 0, .05); solid('weave', 'weave', 0, .04).backFaceCulling = false;
+  solid('mud', 'mud', 1, .02); solid('thatch', 'thatch', 1, .03, 1.2).backFaceCulling = false; solid('wood', 'wood', 1, .06); solid('bark', 'bark', 1, .02, 1.3); solid('stone', 'stone', 1, .06); solid('tile', 'tile', 1, .04, 1.1).backFaceCulling = false; solid('brick', 'brick', 1, .03); solid('plaster', 'plaster', 0, .05); solid('weave', 'weave', 0, .04).backFaceCulling = false;
   const pot = M.pot = new StandardMaterial('pot', scene); pot.specularColor = new Color3(.16, .13, .1); pot.specularPower = 30; pot.diffuseTexture = M.plaster.diffuseTexture;
   const cloth = M.cloth = new StandardMaterial('clothp', scene); cloth.specularColor = Color3.Black(); cloth.diffuseTexture = tx('weave.jpg', 1); cloth.backFaceCulling = false;
   const ember = M.ember = new StandardMaterial('ember', scene); ember.emissiveColor = new Color3(1, .36, .08); ember.disableLighting = true;

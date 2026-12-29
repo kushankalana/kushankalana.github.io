@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ancient Lanka: The Lost Kingdom</title>
-<meta name="claude:search" content="A playable 3D open-world village set near ancient Anuradhapura in Sri Lanka, about 140 BCE. Walk, run and jump in third person, explore a tank, paddy fields, clay houses, a forge and a stupa, and talk with five villagers in Sinhala with English subtitles. Works with keyboard and mouse or touch. A historical adventure and life simulation game, phase one.">
+<meta name="claude:search" content="A playable 3D open-world life simulation set in ancient Sri Lanka, about 140 BCE. Create a character, farm, fish, craft, trade, take up eight trades, buy a home and follow a story from a tank village to the city of Anuradhapura. People speak Sinhala, with voices and English subtitles. Works with keyboard and mouse or touch. A historical adventure and role-playing game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@600;800&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -16,12 +16,12 @@
 
 <section id="title" hidden>
   <div class="titleblock"><h1>පුරාණ ලංකා</h1><p class="sub">අහිමි වූ රාජධානිය</p><p class="latin">Ancient Lanka: The Lost Kingdom</p></div>
-  <div class="enter"><p class="lead">ක්‍රි.පූ. 140 පමණ. අනුරාධපුරයට නුදුරු වැව් ගමකට, කිසිවෙකු නොදන්නා ඔබ පැමිණෙයි.<span class="en">About 140 BCE. A stranger, you arrive at a tank village near Anuradhapura.</span></p><button id="start"><span id="starttext"></span><small id="starten"></small></button><p class="credit">Created by Kushan Kalana · 1 වන අදියර</p></div>
+  <div class="enter"><p class="lead">ක්‍රි.පූ. 140 පමණ. අනුරාධපුරයට නුදුරු වැව් ගමකට, කිසිවෙකු නොදන්නා ඔබ පැමිණෙයි.<span class="en">About 140 BCE. A stranger, you arrive at a tank village near Anuradhapura.</span></p><button id="start"><span id="starttext"></span><small id="starten"></small></button><p class="credit">Created by Kushan Kalana</p></div>
 </section>
 
 <header id="hud" hidden>
-  <div id="status"><div class="row"><b id="period"></b><span id="met" role="img"></span></div><div id="goal"></div></div>
-  <nav><button id="bmap" aria-label="සිතියම / Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button><button id="bmenu" aria-label="මෙනුව / Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></nav>
+  <div id="status"><div class="row"><b id="period"></b><span class="coin"><i></i><b id="coins">0</b></span><span class="en-bar" role="img" aria-label="ශක්තිය / Energy"><i id="energy"></i></span></div><div id="goal"></div></div>
+  <nav><button id="bbag" aria-label="මල්ල / Bag"><svg viewBox="0 0 24 24"><path d="M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2"/></svg></button><button id="bmap" aria-label="සිතියම / Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button><button id="bmenu" aria-label="මෙනුව / Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></nav>
 </header>
 <button id="prompt" hidden><kbd>E</kbd><span id="ptext"></span></button>
 <div id="touch"><button id="run" aria-pressed="false" aria-label="දුවන්න / Run"><svg viewBox="0 0 24 24"><path d="M14 4.5a1.5 1.5 0 1 0 .01 0M7 10l4-2.5 3 2-2.5 4.5 3 2.5-1 4.500M11.500 14L9 17l-4-.5M14 9.500l2 2 3-.5"/></svg></button><button id="jump" aria-label="පනින්න / Jump"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></svg></button></div>
@@ -35,12 +35,19 @@
 <section id="menu" class="over" hidden><div class="ola card"><h2>මෙනුව <small class="en">Menu</small></h2>
   <button class="sw" id="sen" role="switch"><span>ඉංග්‍රීසි උපසිරැසි<small>English subtitles</small></span><i></i></button>
   <button class="sw" id="ssnd" role="switch"><span>ශබ්දය<small>Sound</small></span><i></i></button>
+  <button class="sw" id="svoice" role="switch"><span>සිංහල කටහඬ<small>Sinhala voices</small></span><i></i></button>
   <button class="sw" id="shigh" role="switch"><span>උසස් ග්‍රැෆික්ස්<small>High graphics (reloads)</small></span><i></i></button>
-  <p class="keys">WASD / ඊතල: ඇවිදින්න · Shift: දුවන්න · Space: පනින්න · E: කතා කරන්න · M: සිතියම · මූසිකය අදින්න: බලන්න</p>
+  <p class="keys">WASD / ඊතල: ඇවිදින්න · Shift: දුවන්න · Space: පනින්න · E: කතා කරන්න · M: සිතියම · I: මල්ල · මූසිකය අදින්න: බලන්න</p>
   <div class="two"><button class="btn soft" id="unstuck">මුල් තැනට යන්න<small class="en">Back to the start</small></button><button class="btn soft" id="newgame">අලුතෙන් පටන් ගන්න<small class="en">New game</small></button></div>
   <button class="btn" data-close>ක්‍රීඩාවට යන්න</button>
-  <p class="fine">Created by Kushan Kalana. Built with Babylon.js (Apache 2.0). Bodies made from the MakeHuman base mesh (CC0). Motion data from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.</p></div></section>
-<section id="chapter" class="over" hidden><div class="ola card"><h2>ඔබටත් ගමක් තියෙනවා</h2><p><span class="si">පළමු දවස ඉවරයි. ඔබ දැන් ආගන්තුකයෙක් නොවෙයි. ගම නිදහසේ ඇවිදින්න: වැව, දාගැබ, වනය අද්දර ගල.</span><span class="en">The first day is done. You are a stranger no longer. Wander as you like: the tank, the stupa, the rock at the forest’s edge.</span></p><button class="btn" data-close>ඇවිදින්න යන්න</button></div></section>
+  <claude-share></claude-share>
+  <p class="fine">Created by Kushan Kalana. Built with Babylon.js (Apache 2.0). Bodies made from the MakeHuman base mesh (CC0). Motion data from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. Sinhala voices: Microsoft Thilini and Sameera.</p></div></section>
+<section id="chapter" class="over" hidden><div class="ola card"><h2 id="ctitle"></h2><p id="ctext"></p><button class="btn" data-close>දිගටම යන්න</button></div></section>
+<section id="panel" class="over" hidden><div class="ola card wide"><div class="phead"><h2 id="ptitle"></h2><span class="coin"><i></i><b id="pcoins"></b></span><button id="pclose" aria-label="වසන්න / Close">✕</button></div><div id="pbody"></div></div></section>
+<section id="maker" hidden><div class="ola"><h2>ඔබ කවුද? <small class="en">Who are you?</small></h2><input id="mname" maxlength="24" placeholder="නම / Name" aria-label="නම / Name" autocomplete="off"><div id="mopts"></div><p id="mleft"></p><button class="btn" id="mdone">ගමනට ලෑස්තියි</button></div></section>
+<section id="hit" hidden><p id="htitle"></p><div id="hbar"><i id="hzone"></i><i id="hmark"></i></div><div id="hdots"></div><p class="hhint"><span class="si">ලකුණ රන් කොටුවට එනකොට ඔබන්න</span><span class="en">Tap (or Space) when the mark is in the gold zone</span></p><button id="hquit">නවත්වන්න</button></section>
+<div id="feed" aria-live="polite"></div>
+<div id="veil"><p id="veiltext"></p></div>
 
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js"></script>
 <script type="module" src="src/main.js"></script>

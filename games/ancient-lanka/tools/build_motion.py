@@ -4,7 +4,7 @@ import sys, json, base64
 import numpy as np
 from scipy.spatial.transform import Rotation as R, Slerp
 BVH, PEOPLE, OUT = sys.argv[1:4]
-B = json.load(open(PEOPLE + '/player.json'))['bones']; names = [b['n'] for b in B]; par = [b['p'] for b in B]; head = np.array([b['h'] for b in B])
+B = json.load(open(PEOPLE + '/pm1.json'))['bones']; names = [b['n'] for b in B]; par = [b['p'] for b in B]; head = np.array([b['h'] for b in B])
 def load(f):
     J, st, cur = [], [], None; L = open(f'{BVH}/{f}.bvh').read().split('\n'); i = 0
     while not L[i].strip().startswith('MOTION'):

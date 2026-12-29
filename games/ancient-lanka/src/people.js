@@ -26,18 +26,20 @@ const qaxis = (x, y, z, a) => { const s = Math.sin(a / 2); return [x * s, y * s,
 const qnlerp = (a, b, t) => { const s = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1; return norm(a.map((x, i) => x * (1 - t) + s * b[i] * t)); };
 export const Q = { qmul, qinv, qrot, qfrom, qaxis, qnlerp, norm };
 
-const cache = new Map();
+const cache = new Map(), files = new Map();
+export const forgetTextures = () => cache.clear();
 function tex(scene, url, opt = {}) {
   if (!cache.has(url)) { const t = new BABYLON.Texture(url, scene, false, true, BABYLON.Texture.TRILINEAR_SAMPLINGMODE); t.anisotropicFilteringLevel = 4; Object.assign(t, opt); cache.set(url, t); }
   return cache.get(url);
 }
 
 export class Person {
-  static async load(scene, name, dir = 'assets/people/') {
-    const d = await (await fetch(`${dir}${name}.json`)).json();
-    return new Person(scene, name, d, dir);
+  /** look: { cloth: n, hair, beard, top, skin, tint } picks the visible parts and colours */
+  static async load(scene, name, dir = 'assets/people/', look = null) {
+    files.has(name) || files.set(name, fetch(`${dir}${name}.json`).then(r => r.json())); const d = await files.get(name);
+    return new Person(scene, name, d, dir, look);
   }
-  constructor(scene, name, d, dir) {
+  constructor(scene, name, d, dir, style) {
     this.scene = scene; this.name = name; this.height = d.height;
     this.root = new BABYLON.TransformNode(name, scene);
     this.root.rotationQuaternion = null;
@@ -49,18 +51,21 @@ export class Person {
     });
     const skinT = tex(scene, `${dir}${name}_skin.jpg`), clothT = tex(scene, `${dir}${name}_cloth.jpg`), accT = tex(scene, `${dir}${name}_acc.jpg`), hairT = tex(scene, `${dir}hair.jpg`);
     const hc = BABYLON.Color3.FromHexString(d.hair);
-    const look = { skin: [skinT, .20, 22, 1], cloth: [clothT, .02, 8, 1], hair: [hairT, .16, 18, 1], acc: [accT, .28, 48, 1] };
+    const own = style && style.cloth !== undefined ? tex(scene, `${dir}cloth_${style.cloth}.jpg`) : clothT; const look = { skin: [skinT, .20, 22, 1], cloth: [own, .02, 8, 1], hair: [hairT, .05, 14, 1], acc: [accT, .28, 48, 1] };
     this.meshes = [];
-    for (const [k, m] of Object.entries(d.parts)) {
+    for (const [part, m] of Object.entries(d.parts)) {
+      const k = part.startsWith('hair') || part === 'beard' ? 'hair' : part.startsWith('top') ? 'cloth' : part;
+      if (/_|beard/.test(part)) { const s = style || {}; if (part === 'beard' ? !s.beard : part.startsWith('hair_') ? part !== 'hair_' + (s.hair || 'nape') : part !== 'top_' + s.top) continue; }
       const q = b64(m.p, Uint16Array), n8 = b64(m.nrm, Int8Array), u16 = b64(m.uv, Uint16Array), P = new Float32Array(m.n * 3), N = new Float32Array(m.n * 3), U = new Float32Array(m.n * 2), W = new Float32Array(m.n * 4), J = new Float32Array(m.n * 4);
       for (let i = 0; i < m.n * 3; i++) { const a = i % 3; P[i] = m.lo[a] + q[i] / 65535 * (m.hi[a] - m.lo[a]); N[i] = n8[i] / 127; }
       for (let i = 0; i < m.n * 2; i++) { const a = i % 2; U[i] = m.uvlo[a] + u16[i] / 65535 * (m.uvhi[a] - m.uvlo[a]); }
       const w8 = b64(m.w, Uint8Array), j8 = b64(m.j, Uint8Array); for (let i = 0; i < m.n * 4; i++) { W[i] = w8[i] / 255; J[i] = j8[i]; }
-      const mesh = new BABYLON.Mesh(`${name}_${k}`, scene), vd = new BABYLON.VertexData();
+      const mesh = new BABYLON.Mesh(`${name}_${part}`, scene), vd = new BABYLON.VertexData();
       vd.positions = P; vd.normals = N; vd.uvs = U; const I = b64(m.i, Uint16Array); for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 1]; I[i + 1] = t; } vd.indices = I; vd.matricesWeights = W; vd.matricesIndices = J; vd.applyToMesh(mesh);
       const mat = new BABYLON.StandardMaterial(mesh.name, scene), [t, sp, pw] = look[k];
       mat.diffuseTexture = t; mat.specularColor = new BABYLON.Color3(sp, sp * .92, sp * .82); mat.specularPower = pw;
       if (k === 'hair') { const g = 1.9; mat.diffuseColor = new BABYLON.Color3(hc.r * g + .02, hc.g * g + .018, hc.b * g + .015); }
+      if (style?.skin !== undefined && k === 'skin') { const f = [1.16, 1, .84, .68][style.skin]; mat.diffuseColor = new BABYLON.Color3(f, f * (f > 1 ? .98 : .985), f * (f > 1 ? .95 : .97)); } if (style?.tint && k === 'cloth') mat.diffuseColor = BABYLON.Color3.FromHexString(style.tint);
       mat.backFaceCulling = k === 'skin'; mat.twoSidedLighting = k !== 'skin';
       mesh.material = mat; mesh.skeleton = sk; mesh.parent = this.root; mesh.alwaysSelectAsActiveMesh = false; mesh.isPickable = false; mesh.receiveShadows = true;
       mesh.setBoundingInfo(new BABYLON.BoundingInfo(new BABYLON.Vector3(-1.1, -.2, -1.1), new BABYLON.Vector3(1.1, 2.2, 1.1)));
@@ -134,6 +139,7 @@ export class Person {
   hold(node, bone, offset, rot = [0, 0, 0, 1], fixed = null) { node.parent = this.root; this.props.push({ node, bone, offset, rot, fixed }); }
   holdBy(node, fn) { node.parent = this.root; this.props.push({ node, fn }); }
   palm(side) { const i = this.idx[side + 'Hand'], j = this.idx[side + 'HandFinger1']; return this.GP[i].map((x, k) => x + (this.GP[j][k] - x) * .75); }
+  dispose() { this.meshes.forEach(m => { m.material.dispose(false, false); m.dispose(); }); this.props.forEach(p => p.node.dispose()); this.skeleton.dispose(); this.root.dispose(); }
   joint(n) { return this.GP[this.idx[n]]; }
 }
 export const dur = c => motion.clips[c].n / motion.clips[c].fps;
