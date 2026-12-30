@@ -52,20 +52,23 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+7.1;a
 /* ---------- Sky ---------- */
 const sky = new T.Mesh(new T.SphereGeometry(300, 32, 20), mat(
   `varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  `varying vec3 d;uniform vec3 top,mid,hor,sunC,sunDir;uniform float time,stars,moon;${NOISE}
+  `varying vec3 d;uniform vec3 top,mid,hor,sunC,sunDir;uniform float time,stars,moon;uniform vec4 shoot;${NOISE}
   void main(){vec3 n=normalize(d);float y=max(n.y,0.);
     vec3 c=mix(hor,mid,smoothstep(0.,.17,y));c=mix(c,top,smoothstep(.12,.62,y));
     float a=acos(clamp(dot(n,normalize(sunDir)),-1.,1.));
-    c+=sunC*.38*exp(-a*5.5);c=mix(c,sunC,smoothstep(.088,.084,a));
+    c+=sunC*.38*exp(-a*5.5);
+    vec2 sv=vec2(atan(n.x,-n.z)-sunDir.x,n.y-sunDir.y);float sa=atan(sv.y,sv.x);float ray=pow(vn(vec2(sa*5.+time*.05,3.))*.6+vn(vec2(sa*13.-time*.08,9.))*.4,2.2);c+=sunC*ray*exp(-a*2.3)*.55*smoothstep(-.03,.07,sunDir.y)*smoothstep(-.05,.12,sv.y+.1);c=mix(c,sunC,smoothstep(.088,.084,a));
     vec2 q=vec2(atan(n.x,-n.z)*2.2,y*13.);float cl=smoothstep(.5,.8,fbm(q*vec2(1.6,1.)+vec2(time*.006,0.)))*smoothstep(.02,.1,y)*smoothstep(.55,.2,y);
     c=mix(c,mix(hor,sunC,.35),cl*.38);
     if(stars>.01){vec2 g=vec2(atan(n.x,-n.z)*70.,asin(n.y)*70.);vec2 id=floor(g),f=fract(g)-.5;float r=h21(id);
       vec2 o=(vec2(h21(id+3.1),h21(id+9.7))-.5)*.7;float s=smoothstep(.1*r,0.,length(f-o))*step(.86,r);
       c+=s*stars*(.55+.45*sin(time*1.6+r*80.))*smoothstep(.05,.3,y)*vec3(1.,.95,.88);}
+    if(shoot.z<1.4){vec2 g=vec2(atan(n.x,-n.z),asin(n.y));vec2 dr=normalize(vec2(shoot.w,-.42));vec2 h=shoot.xy+dr*shoot.z*.62;vec2 v=g-h;float al=-dot(v,dr);float ac=abs(dot(v,vec2(-dr.y,dr.x)));
+      float tl=smoothstep(.3,0.,al)*step(0.,al)*smoothstep(.0045*(1.-al*2.6)+.0008,0.,ac)+exp(-dot(v,v)*16000.)*1.6;c+=vec3(1.,.95,.85)*tl*stars*smoothstep(0.,.12,shoot.z)*smoothstep(1.3,.6,shoot.z);}
     if(moon>.01){vec3 m=normalize(vec3(-.02,.16,-1.));float b=acos(clamp(dot(n,m),-1.,1.));
       float disc=smoothstep(.052,.049,b);float mar=.86+.14*fbm(n.xy*38.);
       c+=vec3(.55,.68,.9)*.3*exp(-b*9.)*moon;c=mix(c,vec3(1.,.97,.88)*mar,disc*moon);}
-    gl_FragColor=vec4(c,1.);}`, {}, { side: T.BackSide, depthWrite: false }));
+    gl_FragColor=vec4(c,1.);}`, { shoot: { value: { x: 0, y: 0, z: 9, w: 1, isVector4: true } } }, { side: T.BackSide, depthWrite: false }));
 sky.renderOrder = -10; scene.add(sky);
 
 /* ---------- Cut-paper land ---------- */
@@ -251,7 +254,7 @@ const G = {
   chess.userData.board = chess.children[0]; }
 const sq = s => ({ f: s.charCodeAt(0) - 97, r: +s[1] - 1 }), at = (f, r, o) => o.set(f - 3.5, 0, 3.5 - r);
 const GAME = 'e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8'.split(' ');
-let men = [], ply = 0, nextAt = 0, moves = [];
+let mateAt = 1e9, men = [], ply = 0, nextAt = 0, moves = [];
 const shadowGeo = new T.CircleGeometry(.42, 18); shadowGeo.rotateX(-Math.PI / 2);
 const shadowMat = mat(`varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, `varying vec2 u;void main(){gl_FragColor=vec4(.05,.02,.1,.5*(1.-smoothstep(.45,1.,length(u))));}`, {}, { transparent: true, depthWrite: false });
 function setup() {
@@ -265,11 +268,76 @@ function step(t) {
   if (foe) { foe.dead = true; moves.push({ x: foe, t0: t + .35, die: true, from: foe.g.position.clone() }); }
   const go = (m, f, r) => { const to = V(0, 0, 0); at(f, r, to); moves.push({ x: m, t0: t, from: m.g.position.clone(), to, hop: Math.max(Math.abs(m.f - f), Math.abs(m.r - r)) > 1 ? .75 : .35 }); m.f = f; m.r = r; };
   go(me, b.f, b.r); if (mv === 'e1c1') go(men.find(m => m.f === 0 && m.r === 0 && !m.dead), 3, 0);
-  mark(a, b); nextAt = t + (ply === GAME.length ? 5 : 1.35);
+  mark(a, b); nextAt = t + (ply === GAME.length ? 5 : 1.35); if (ply === GAME.length) mateAt = t + .75;
 }
 function play(t) { if (t > nextAt && !moves.length) step(t);
   moves = moves.filter(m => { const k = clamp((t - m.t0) / .7), e = k * k * (3 - 2 * k), g = m.x.g; if (m.die) { g.scale.setScalar(Math.max(.001, 1 - e)); if (k >= 1) g.visible = false; } else { g.position.lerpVectors(m.from, m.to, e); m.x.m.position.y = Math.sin(e * Math.PI) * m.hop; } return k < 1; }); }
 setup();
+
+/* ---------- Elephants wading along the far bank ---------- */
+const herd = new T.Group(); scene.add(herd);
+const ribbon = n => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(new Float32Array((n + 1) * 6), 3)); const ix = []; for (let i = 0; i < n; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(ix); return g; };
+function bend(g, n, len, w0, w1, a0, curl) { const p = g.attributes.position; let x = 0, y = 0, a = a0; for (let i = 0; i <= n; i++) { const k = i / n, w = lerp(w0, w1, k), nx = -Math.sin(a) * w, ny = Math.cos(a) * w; p.setXYZ(i * 2, x + nx, y + ny, 0); p.setXYZ(i * 2 + 1, x - nx, y - ny, 0); a += curl(k) / n; x += Math.cos(a) * len / n; y += Math.sin(a) * len / n; } p.needsUpdate = true; }
+function elephant(s, x, ph) {
+  const g = new T.Group(), dark = paper(.05, .5), soft = paper(.17, .5), v2 = a => a.map(p => new T.Vector2(p[0], p[1]));
+  const b = new T.Shape(); b.moveTo(-1.52, 1.25); b.splineThru(v2([[-1.62, 1.75], [-1.3, 2.25], [-.6, 2.5], [.2, 2.4], [.72, 2.3], [1.0, 2.62], [1.32, 2.66], [1.62, 2.36], [1.74, 1.95], [1.5, 1.62], [1.18, 1.5], [.95, 1.22], [.2, 1.02], [-.8, 1.0], [-1.52, 1.25]]));
+  const add = (geo, m, px, py, z) => { const o = new T.Mesh(geo, m); o.position.set(px, py, z); g.add(o); return o; };
+  const legS = new T.Shape(); [[-.27, .25], [-.21, -.7], [-.23, -1.42], [.21, -1.42], [.19, -.7], [.3, .25]].forEach((p, i) => i ? legS.lineTo(...p) : legS.moveTo(...p)); const legG = new T.ShapeGeometry(legS);
+  const legs = [[-1.15, 0, 0], [.72, 0, Math.PI * .5], [-.82, .04, Math.PI], [1.0, .04, Math.PI * 1.5]].map(([lx, z, p]) => { const o = add(legG, z ? dark : soft, lx, 1.36, z ? .04 : -.04); o.userData.p = p; return o; });
+  add(new T.ShapeGeometry(b, 8), dark, 0, 0, 0);
+  const e = new T.Shape(); e.moveTo(0, .35); e.splineThru(v2([[-.35, .42], [-.6, .1], [-.5, -.4], [-.2, -.72], [0, -.35], [.05, .1], [0, .35]])); const ear = add(new T.ShapeGeometry(e, 6), soft, 1.12, 2.1, .06);
+  const trunk = add(ribbon(12), dark, 1.52, 2.0, .02), tail = add(ribbon(6), dark, -1.55, 1.9, .01);
+  if (s > .8) { const tk = add(ribbon(5), mat(`void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, `uniform vec3 hor;void main(){gl_FragColor=vec4(mix(vec3(1.,.93,.8),hor,.45),1.);}`), 1.52, 1.72, .05); bend(tk.geometry, 5, .62, .06, .012, -.75, () => 1.1); }
+  g.scale.setScalar(s); g.userData = { legs, ear, trunk, tail, ph, x, s }; herd.add(g);
+}
+elephant(1.25, 0, 0); elephant(.62, -3.9, 1.3); elephant(1.1, -7.6, 2.6);
+function walk(t) { const span = Math.max(24, 13.5 * aspect + 10); herd.children.forEach(g => { const u = g.userData, w = t * 1.15 / Math.sqrt(u.s) + u.ph; g.position.set(((t * .42 + u.x + 1 + span) % (span * 2) + span * 2) % (span * 2) - span, -.28 * u.s + Math.abs(Math.sin(w)) * .03, -19 - u.ph * .3);
+  u.legs.forEach(l => { l.rotation.z = Math.sin(w + l.userData.p) * .23; }); u.ear.rotation.y = .25 + Math.sin(t * 1.5 + u.ph) * .5; const lift = Math.pow(Math.max(0, Math.sin(t * .23 + u.ph * 1.7)), 6);
+  bend(u.trunk.geometry, 12, 1.75, .24, .07, lerp(-1.25, -.75, lift), k => lerp(-.5 + Math.sin(t * .9 + u.ph) * .35, 3.0 * k + .4, lift) + (k > .6 ? .9 * (1 - lift) : 0)); bend(u.tail.geometry, 6, .95, .05, .03, -1.9, () => .5 + Math.sin(t * 1.9 + u.ph) * .45); }); }
+
+/* ---------- Birds going home ---------- */
+const BN = 17, bp = [], bs = [], bo = [];
+for (let i = 0; i < BN; i++) { const r = Math.ceil(i / 2), sd = i % 2 ? 1 : -1, o = [-r * 1.15 + (rnd() - .5) * .5, sd * r * .42 + (rnd() - .5) * .35, rnd() * 6.3];
+  [[[.42, 0, 0], [-.3, 0, 0], [.02, .02, .55]], [[.02, .02, .55], [-.3, 0, 0], [-.34, 0, 1.15]], [[.42, 0, 0], [-.3, 0, 0], [.02, .02, -.55]], [[.02, .02, -.55], [-.3, 0, 0], [-.34, 0, -1.15]], [[.75, .03, 0], [-.55, .06, 0], [-.05, -.1, 0]]].forEach(f => f.forEach(v => { bp.push(...v); bs.push(Math.abs(v[2])); bo.push(...o); })); }
+const birdG = new T.BufferGeometry(); birdG.setAttribute('position', new T.Float32BufferAttribute(bp, 3)); birdG.setAttribute('w', new T.Float32BufferAttribute(bs, 1)); birdG.setAttribute('o', new T.Float32BufferAttribute(bo, 3));
+const birds = new T.Mesh(birdG, mat(`attribute float w;attribute vec3 o;uniform float time,wide;void main(){vec3 p=position;float f=sin(time*5.2+o.z+w*-.7);p.y+=w*f*.62+w*.12;p.y-=f*.07;float run=mod(time*1.7+4.,wide*2.)-wide;
+  p=p*.62+vec3(run+o.x,8.4+o.y*.55+sin(time*.35+o.x*.3)*.5+run*.05,-30.+o.y*2.2);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`, `uniform vec3 near,hor;void main(){gl_FragColor=vec4(mix(near,hor,.16),1.);}`, { wide: { value: 34 } }, { side: T.DoubleSide }));
+birds.frustumCulled = false; scene.add(birds);
+
+/* ---------- Falling petals ---------- */
+const PN = small ? 34 : 70, ps = new Float32Array(PN * 4); for (let i = 0; i < PN * 4; i++) ps[i] = rnd();
+const petalG = petal.clone(); petalG.setAttribute('s', new T.InstancedBufferAttribute(ps, 4));
+const petals = new T.InstancedMesh(petalG, mat(`attribute vec4 s;varying float t,k;varying vec3 n;uniform float time,amt;
+  void main(){t=uv.y;k=s.w;float f=fract(s.y+time*(.022+.02*s.w));float a=time*(.7+s.x)+s.z*20.,b=time*(.5+s.w)+s.x*20.;mat3 R=mat3(cos(a),0.,sin(a),0.,1.,0.,-sin(a),0.,cos(a))*mat3(1.,0.,0.,0.,cos(b),-sin(b),0.,sin(b),cos(b));
+    float on=step(s.z,amt)*smoothstep(0.,.04,f)*smoothstep(1.,.95,f);vec3 p=R*((position-vec3(0.,.5,0.))*(.17+.12*s.x)*on);n=R*normal;p+=vec3((s.x-.5)*19.+sin(time*.6+s.w*20.)*.9+f*3.,9.*(1.-f),-4.+s.w*12.5);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  `varying float t,k;varying vec3 n;uniform vec3 hor;void main(){vec3 c=k<.55?mix(vec3(1.,.8,.3),vec3(1.,.97,.9),smoothstep(.05,.5,t)):mix(vec3(1.,.9,.88),vec3(1.,.42,.6),t);c*=.7+.35*abs(n.z);gl_FragColor=vec4(mix(c,c*hor*1.2,.35),1.);}`, { amt: { value: 1 } }, { side: T.DoubleSide }), PN);
+petals.frustumCulled = false; scene.add(petals);
+
+/* ---------- Lamps the visitor lights: lotus lamps on water, lanterns in the sky ---------- */
+const lampPetal = (() => { const g = []; for (let i = 0; i < 9; i++) { const p = petal.clone(); p.rotateX(.75); p.rotateY(i / 9 * Math.PI * 2); g.push(p); } for (let i = 0; i < 6; i++) { const p = petal.clone(); p.scale(.8, .85, .8); p.rotateX(.35); p.rotateY(i / 6 * Math.PI * 2 + .3); g.push(p); } return T.mergeGeometries(g); })();
+const lampMat = mat(`varying float t;void main(){t=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, `varying float t;uniform float time;void main(){vec3 c=mix(vec3(1.,.86,.45),vec3(1.,.38,.55),smoothstep(.1,1.,t));gl_FragColor=vec4(c*(1.+.05*sin(time*9.)),1.);}`, {}, { side: T.DoubleSide });
+const skyMat = mat(`varying vec3 n;varying float y;void main(){n=normalize(normalMatrix*normal);y=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, `varying vec3 n;varying float y;void main(){vec3 c=mix(vec3(1.,.8,.42),vec3(1.,.42,.5),smoothstep(-2.4,2.4,y));gl_FragColor=vec4(c*(.75+.35*abs(n.z)),1.);}`);
+const pool = (n, geo, m, k, gs) => Array.from({ length: n }, () => { const g = new T.Group(), a = new T.Mesh(geo, m), h = glow(hex('#ff9c40'), gs); h.position.y = .3; a.scale.setScalar(k); g.add(a, h); g.visible = false; g.userData = { t0: -99, h, x: 0, y: 0, z: 0 }; scene.add(g); return g; });
+const lamps = pool(14, lampPetal, lampMat, .42, 2.4), kites = pool(12, solidGeo, skyMat, .13, 2.8); let li = 0, ki = 0;
+function light(list, i, x, y, z, t) { const g = list[i % list.length]; Object.assign(g.userData, { t0: t, x, y, z }); }
+function floatLamps(t) {
+  lamps.forEach((g, i) => { const u = g.userData, a = t - u.t0; g.visible = a < 40; if (!g.visible) return; const s = smooth(0, .7, a) * (1 - smooth(34, 40, a)) * (1 + .35 * Math.exp(-a * 3) * Math.sin(a * 14)); g.scale.setScalar(Math.max(.001, s)); g.position.set(u.x + Math.sin(a * .25 + i) * .5, .02 + Math.sin(t * 1.3 + i) * .025, u.z - a * .22); g.rotation.set(Math.sin(t + i) * .05, a * .12, Math.cos(t * .8 + i) * .05); u.h.material.uniforms.a.value = s * (.75 + .12 * Math.sin(t * 8 + i)); });
+  kites.forEach((g, i) => { const u = g.userData, a = t - u.t0; g.visible = a < 30; if (!g.visible) return; const s = smooth(0, .8, a) * (1 - smooth(22, 30, a)); g.scale.setScalar(Math.max(.001, s)); g.position.set(u.x + Math.sin(a * .4 + i) * .5, u.y + a * .32, u.z - a * .5); g.rotation.set(0, a * .35 + i, Math.sin(a * .8) * .08); u.h.material.uniforms.a.value = .6 * s; });
+}
+
+/* ---------- Sparks: when the lantern turns to a new story, and at checkmate ---------- */
+const SN = 110, sp = [], sd = []; for (let i = 0; i < SN; i++) { const a = rnd() * 6.283, z = rnd() * 2 - 1, r = Math.sqrt(1 - z * z); sp.push(Math.cos(a) * r, z, Math.sin(a) * r); sd.push(rnd()); }
+const sparkG = new T.BufferGeometry(); sparkG.setAttribute('position', new T.Float32BufferAttribute(sp, 3)); sparkG.setAttribute('r', new T.Float32BufferAttribute(sd, 1));
+const sparks = new T.Points(sparkG, mat(`attribute float r;varying float a,k;uniform float age,px;uniform vec3 at;void main(){k=r;float e=1.-exp(-age*2.2);vec3 p=at+position*(1.1+e*(1.2+2.6*r));p.y-=age*age*.32;a=max(0.,1.-age/(1.3+1.3*r))*(.6+.4*sin(age*24.+r*60.));vec4 m=viewMatrix*vec4(p,1.);gl_PointSize=min(34.,px*(60.+90.*r)/-m.z);gl_Position=projectionMatrix*m;}`,
+  `varying float a,k;uniform vec3 light;void main(){float d=length(gl_PointCoord-.5)*2.;float g=pow(max(0.,1.-d),2.6);gl_FragColor=vec4(mix(light,vec3(1.,.93,.75),k)*g*a*1.5,1.);}`, { age: { value: 99 }, at: { value: V(0, 0, 0) }, light: lanternLight }, { transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+sparks.frustumCulled = false; scene.add(sparks); let sparkT = -99, lastFace = 0;
+const burst = (p, t) => { sparks.material.uniforms.at.value.copy(p); sparkT = t; };
+
+/* ---------- A fish that jumps now and then ---------- */
+const fish = new T.Group(); { const s = new T.Shape(); s.moveTo(.5, 0); s.quadraticCurveTo(.15, .2, -.28, .03); s.lineTo(-.55, .2); s.lineTo(-.47, 0); s.lineTo(-.55, -.2); s.lineTo(-.28, -.03); s.quadraticCurveTo(.15, -.2, .5, 0); fish.add(new T.Mesh(new T.ShapeGeometry(s, 8), mat(`varying float y;void main(){y=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, `varying float y;uniform vec3 near,hor;void main(){gl_FragColor=vec4(mix(hor*1.05,near,smoothstep(-.12,.12,y)),1.);}`, {}, { side: T.DoubleSide }))); fish.visible = false; scene.add(fish); }
+const leap = { next: 5, t0: -9, x: 0, z: 0, d: 1, wet: true };
+function jump(t) { if (t > leap.next) { leap.t0 = t; leap.next = t + 7 + Math.random() * 7; leap.x = (Math.random() - .5) * Math.min(9, 6 * aspect); leap.z = -1 - Math.random() * 5; leap.d = Math.random() < .5 ? -1 : 1; leap.wet = false; poke(leap.x, leap.z, t); }
+  const k = (t - leap.t0) / 1.15; fish.visible = k >= 0 && k < 1; if (fish.visible) { fish.position.set(leap.x + leap.d * k * 2.1, Math.sin(k * Math.PI) * 1.35 - .12, leap.z); fish.scale.set(leap.d, 1, 1); fish.rotation.z = leap.d * lerp(1.05, -1.1, k); } else if (k >= 1 && !leap.wet) { leap.wet = true; poke(leap.x + leap.d * 2.1, leap.z, t); } }
 
 /* ---------- Water that mirrors everything ---------- */
 const mirrorSize = () => { const k = small ? .5 : .6; return [Math.max(256, innerWidth * k | 0), Math.max(256, innerHeight * k | 0)]; };
@@ -289,8 +357,14 @@ const wu = water.material.uniforms; wu.deep.value = now.water; wu.hor.value = no
 
 /* ---------- Pointer: look around, ripples, turning the lantern ---------- */
 const ptr = { x: 0, y: 0, sx: 0, sy: 0 }; let pk = 0, lastPoke = V(0, 0, 0), drag = null, turn = 0, turnV = 0;
-const ray = V(0, 0, 0);
-function ripple(cx, cy, t) { ray.set(cx / innerWidth * 2 - 1, 1 - cy / innerHeight * 2, .5).unproject(camera).sub(camera.position).normalize(); if (ray.y > -.02) return; const d = -camera.position.y / ray.y, x = camera.position.x + ray.x * d, z = camera.position.z + ray.z * d; if (d > 45 || Math.hypot(x - lastPoke.x, z - lastPoke.z) < 1.1) return; lastPoke.set(x, 0, z); wu.poke.value[pk++ % 6].set(x, z, t); }
+const ray = V(0, 0, 0), poke = (x, z, t) => wu.poke.value[pk++ % 6].set(x, z, t);
+function ripple(cx, cy, t) { ray.set(cx / innerWidth * 2 - 1, 1 - cy / innerHeight * 2, .5).unproject(camera).sub(camera.position).normalize(); if (ray.y > -.02) return; const d = -camera.position.y / ray.y, x = camera.position.x + ray.x * d, z = camera.position.z + ray.z * d; if (d > 45 || Math.hypot(x - lastPoke.x, z - lastPoke.z) < 1.1) return; lastPoke.set(x, 0, z); poke(x, z, t); }
+// a click on the water lights a lotus lamp, a click on the sky sends up a lantern
+let downAt = null; addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; }, { passive: true });
+addEventListener('click', e => { if (calm || covered || !downAt || e.target.closest('a,button,.bar') || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 9) return; const t = U.time.value;
+  ray.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / VH * 2, .5).unproject(camera).sub(camera.position).normalize();
+  if (ray.y < -.035) { const d = Math.min(30, -camera.position.y / ray.y); const x = camera.position.x + ray.x * d, z = camera.position.z + ray.z * d; light(lamps, li++, x, 0, z, t); poke(x, z, t); }
+  else { const p = camera.position.clone().addScaledVector(ray, 13); light(kites, ki++, p.x, p.y, p.z, t); } });
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; if (!calm) ripple(e.clientX, e.clientY, U.time.value); } if (drag !== null) { const d = (e.clientX - drag) * .008; turn += d; turnV = d; drag = e.clientX; dirty = true; } }, { passive: true });
 addEventListener('pointerdown', e => { if (!calm) { lastPoke.set(999, 0, 0); ripple(e.clientX, e.clientY, U.time.value); } if (e.pointerType === 'mouse' && e.button === 0 && show.lantern > .5 && !e.target.closest('a,button,h1,h2,h3,p')) { drag = e.clientX; root.classList.add('turning'); e.preventDefault(); } });
 addEventListener('pointerup', () => { drag = null; root.classList.remove('turning'); }); addEventListener('pointercancel', () => { drag = null; root.classList.remove('turning'); });
@@ -308,14 +382,14 @@ function measure() {
 }
 function read() {
   const y = scrollY; let p = 4; for (let i = 1; i < keys.length; i++) if (y <= keys[i][0]) { const [a, pa] = keys[i - 1], [b, pb] = keys[i]; p = lerp(pa, pb, clamp((y - a) / Math.max(1, b - a))); break; }
-  show.phase = p; show.lantern = smooth(span.w0 - span.h * .85, span.w0 - span.h * .15, y) * (1 - smooth(span.wl + span.h * .35, span.wl + span.h * .95, y));
+  show.phase = p; show.lantern = smooth(span.w0 - span.h * .42, span.w0 - span.h * .04, y) * (1 - smooth(span.wl + span.h * .35, span.wl + span.h * .95, y));
   const f = clamp((y - span.w0) / Math.max(1, (span.wl - span.w0) / 3), 0, 3), i = Math.floor(f), k = f - i; show.face = i + smooth(.3, .7, k);
   show.chess = smooth(span.ch - span.h * .75, span.ch - span.h * .1, y) * (1 - smooth(span.ch + span.chH - span.h * .9, span.ch + span.chH - span.h * .3, y));
   covered = y > span.a0 + span.h * .02 && root.classList.contains('gate-open') && y < span.a1 + span.h * .02;
 }
 
 /* ---------- Loop ---------- */
-let last = 0, dpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75), slow = 0, frames = 0, intro = calm ? 1 : 0;
+let nextLamp = 0, shootAt = 3, last = 0, dpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75), slow = 0, frames = 0, intro = calm ? 1 : 0;
 renderer.setPixelRatio(dpr); U.px.value = dpr;
 function draw(ms) {
   requestAnimationFrame(draw); const dt = Math.min(.06, (ms - last) / 1000 || .016), raw = ms - last; last = ms; if (document.hidden) return;
@@ -341,6 +415,12 @@ function draw(ms) {
     chess.position.set(narrow ? 0 : half * .47, lerp(-3.2, narrow ? 4.2 : 1.85, c) + Math.sin(t * .7) * .05, narrow ? 2.5 : 3.4); chess.scale.setScalar(s); chess.rotation.set(narrow ? .62 : .3, -.62 + ptr.sx * .35 + Math.sin(t * .15) * .12 + (1 - c) * -1.4, 0); if (calm) { if (!chess.userData.d) { chess.userData.d = 1; } } else if (c > .6) play(t); }
   // small life
   palms.forEach(p => { p.rotation.z = Math.sin(t * .5 + p.userData.p) * .012; if (p.userData.x) p.position.x = p.userData.x + Math.sign(p.userData.x) * 4.5 * smooth(2.6, 4, cur.phase); }); boat.position.x = -7 + Math.sin(t * .05) * 2.2; boat.rotation.z = Math.sin(t * .9) * .018; boat.position.y = .02 + Math.sin(t * .8) * .02; boat.userData.g.material.uniforms.a.value = (.55 + .4 * now.lamps) * (1 - smooth(3.4, 4, cur.phase)) * (.94 + .06 * Math.sin(t * 9));
+  if (!calm) { floatLamps(t); jump(t); if (t > nextLamp) { nextLamp = t + 3.2; if (now.lamps > .3) light(lamps, li++, (Math.random() - .5) * 11, 0, 4 - Math.random() * 7, t); }
+    const st = sky.material.uniforms.shoot.value; st.z = t - shootAt; if (st.z > 5.5) { shootAt = t + Math.random() * 3; st.x = -.35 + Math.random() * .5; st.y = .3 + Math.random() * .14; st.w = Math.random() < .5 ? -1 : 1; st.z = 9; } if (st.z < 0) st.z = 9;
+    const f = Math.round(show.face); if (f !== lastFace && Math.abs(cur.face - f) < .25) { lastFace = f; if (cur.lantern > .6) burst(lantern.position, t); }
+    if (t > mateAt) { mateAt = 1e9; if (cur.chess > .5) burst(chess.position, t); } }
+  sparks.visible = t - sparkT < 3; sparks.material.uniforms.age.value = t - sparkT; walk(t); birds.material.uniforms.wide.value = 17 * aspect + 14;
+  const day = Math.max(1 - smooth(.15, .8, cur.phase), smooth(2.7, 3.6, cur.phase)); birds.visible = day > .02; petals.material.uniforms.amt.value = day; petals.visible = birds.visible;
   const dawn = smooth(3.15, 3.95, cur.phase), dusk = 1 - smooth(0, .7, cur.phase); const lum = lerp(lerp(.5, .95, dusk), 1.12, dawn);
   lilies.forEach(l => { const q = l === queen; bloom(l, q ? dawn : Math.max(dawn, dusk * .55, .08)); l.position.y = (q ? lerp(-1.6, .05, smooth(3, 3.6, cur.phase)) : .04) + Math.sin(t * .9 + l.userData.ph) * .015; l.rotation.y = l.userData.ph + t * .03; l.userData.m.material.uniforms.lum.value = lum; });
   root.classList.toggle('dawn', cur.phase > 3.55);
