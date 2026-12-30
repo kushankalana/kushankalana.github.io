@@ -399,7 +399,7 @@ function draw(ms) {
   const e = calm ? 1 : 1 - Math.exp(-dt * 5.5); let moved = 0; for (const k in cur) { const d = show[k] - cur[k]; moved += Math.abs(d); cur[k] += d * e; }
   if (calm && moved < .0005 && !dirty) return; dirty = false;
   if (!calm) U.time.value += dt; else U.time.value = 12; const t = U.time.value; wu.time.value = t; intro = Math.min(1, intro + dt / 3.2); const inn = 1 - Math.pow(1 - intro, 4);
-  mixPhase(cur.phase); const az = .06; U.sunDir.value.set(az, lerp(now.sunY - .11, now.sunY, inn), -1); U.stars.value = now.stars; U.moon.value = now.moon;
+  mixPhase(cur.phase); const az = .06; U.sunDir.value.set(az, lerp(now.sunY - .11, now.sunY, inn), -1); U.stars.value = now.stars; U.moon.value = now.moon * (1 - smooth(2.1, 2.22, cur.phase));
   ptr.sx += (ptr.x - ptr.sx) * e * .5; ptr.sy += (ptr.y - ptr.sy) * e * .5; if (calm) ptr.sx = ptr.sy = 0;
   camera.position.copy(now.cam); camera.position.x += ptr.sx * .55; camera.position.y += -ptr.sy * .22 + (1 - inn) * -.9; camera.position.z += (1 - inn) * 3; camera.lookAt(now.look.x + ptr.sx * .25, now.look.y, now.look.z); sky.position.copy(camera.position);
   flock.material.uniforms.amt.value = now.lamps; flies.material.uniforms.amt.value = now.fly; flies.visible = now.fly > .02;

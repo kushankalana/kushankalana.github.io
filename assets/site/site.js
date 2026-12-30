@@ -18,13 +18,13 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.cont
 let n = 0; $$('.hero h1 .line').forEach(l => { const s = l.textContent; l.textContent = ''; [...s].forEach(c => { const i = document.createElement('i'); i.textContent = c; i.style.setProperty('--i', n++); l.append(i); }); });
 
 // titles hang down on strings and swing until they settle
-const signs = $$('.lead h2,.work h3,.gate h2,.chess h2,.about h2,.contact h2'); if (!calm) signs.forEach(h => { let i = 0; const walk = n => [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(w => { if (!w.trim()) { f.append(w); return; } const s = document.createElement('span'); s.className = 'sign'; s.textContent = w; s.style.setProperty('--i', i++); f.append(s); }); c.replaceWith(f); } else if (c.nodeType === 1) { i = 0; walk(c); } }); walk(h); });
+const signs = $$('.lead h2,.work h3,.gate h2,.chess h2,.studio h2,.about h2,.contact h2'); if (!calm) signs.forEach(h => { let i = 0; const walk = n => [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(w => { if (!w.trim()) { f.append(w); return; } const s = document.createElement('span'); s.className = 'sign'; s.textContent = w; s.style.setProperty('--i', i++); f.append(s); }); c.replaceWith(f); } else if (c.nodeType === 1) { i = 0; walk(c); } }); walk(h); });
 
 // words that light up while you read
 const lit = $$('.about p'); lit.forEach(p => { const w = p.textContent.trim().split(/\s+/); p.textContent = ''; w.forEach(t => { const s = document.createElement('span'); s.textContent = t; p.append(s, ' '); }); });
 
 const works = $$('.work'), gate = $('.gate'), stage = $('#ancient'), links = $$('.links a');
-const marks = [['#home', '.hero'], ['#work', '#works'], ['#game', '#ancient'], ['#chess', '#chess'], ['#about', '#about'], ['#contact', '#contact']].map(([h, s]) => [h, $(s)]);
+const marks = [['#home', '.hero'], ['#work', '#works'], ['#game', '#ancient'], ['#chess', '#chess'], ['#studio', '#studio'], ['#about', '#about'], ['#contact', '#contact']].map(([h, s]) => [h, $(s)]);
 let queued = false;
 function paint() {
   queued = false; const h = innerHeight, w = innerWidth;

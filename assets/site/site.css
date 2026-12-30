@@ -93,6 +93,19 @@ main{position:relative;z-index:1}
 .chess .alt{font:700 clamp(24px,2.4vw,38px)/1.3 var(--cut);color:#9fe3ea;margin:8px 0 14px}
 .chess .acts{margin:26px 0 18px}
 
+/* AI Creator Studio */
+.studio{min-height:115svh;padding:14vh var(--pad);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.studio h2{font:800 clamp(48px,8.6vw,150px)/1 var(--cut)}
+.studio p{max-width:36em;margin:16px 0 0;font-size:clamp(17px,1.4vw,21px)}
+.hang{display:flex;justify-content:center;gap:clamp(12px,4.5vw,76px);margin:74px 0 64px}
+.hang a{--o:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);position:relative;width:clamp(100px,15vw,212px);aspect-ratio:1;text-decoration:none;transform-origin:50% -60px;animation:hang 5.2s ease-in-out infinite alternate;filter:drop-shadow(0 0 34px #ffa03c80);transition:filter .3s}
+.hang a:nth-child(2){animation-delay:-2.1s;animation-duration:6s}.hang a:nth-child(3){animation-delay:-3.6s}
+.hang a:before{content:"";position:absolute;left:calc(50% - 1px);top:-58px;height:60px;border-left:2px solid #ffe0a8}
+.hang a:after{content:"";position:absolute;left:30%;right:30%;top:99%;height:34%;background:repeating-linear-gradient(90deg,#ff6f9f 0 13%,transparent 13% 19%,#ffe6bd 19% 32%,transparent 32% 38%);-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
+.hang span{display:grid;place-items:center;width:100%;height:100%;padding:12%;font:800 clamp(20px,2.7vw,40px)/1.05 var(--cut);color:#4a1450;background:radial-gradient(circle,#ffefc0,#ffbd58 62%,#f0637f 63.5% 66%,#ffcf80 67%);clip-path:var(--o)}
+.hang a:hover{filter:drop-shadow(0 0 60px #ffb347)}
+@keyframes hang{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+
 /* before dawn */
 .about{min-height:150svh;padding:22vh var(--pad) 24vh;display:flex;flex-direction:column;justify-content:center}
 .about h2{font:700 clamp(28px,2.7vw,44px)/1.3 var(--cut);color:#ffc7b0;margin-bottom:24px}
@@ -110,6 +123,7 @@ main{position:relative;z-index:1}
 .social a{display:inline-block;padding:8px 0;text-underline-offset:6px;text-decoration-thickness:2px}
 footer{margin-top:26vh;width:100%;display:flex;justify-content:space-between;gap:16px;font-size:15px;font-weight:600;color:var(--plum)}.no-gl footer{color:var(--paper)}
 
+@media(min-width:901px) and (max-width:1180px){.links{gap:16px}.links a{font-size:13.5px}.bar{gap:18px}}
 @media(max-width:900px){
  .bar{gap:10px;padding:12px var(--pad)}
  .menu{display:block}
