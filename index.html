@@ -13,6 +13,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%237fb8ff'/%3E%3Cellipse cx='16' cy='16' rx='15' ry='4.5' fill='none' stroke='%23d59bff' stroke-width='2.4' transform='rotate(-22 16 16)'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/site/fonts/gemunu-libre-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site/site.css">
+<link rel="stylesheet" href="assets/site/today.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/site/icon-192.png">
+<link rel="canonical" href="https://kushankalana.github.io/">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -20,11 +24,11 @@
 <header class="bar">
   <a class="brand" href="#home">Kushan Kalana</a>
   <nav class="links" id="links" aria-label="Main">
+    <a href="#today"><span>Tools</span></a>
     <a href="#work"><span data-l="si">මගේ ලෝකය</span><span data-l="en">My world</span></a>
     <a href="#game"><span data-l="si">පුරාණ ලංකාව</span><span data-l="en">Ancient Lanka</span></a>
     <a href="#chess"><span data-l="si">රජ චෙස්</span><span data-l="en">Raja Chess</span></a>
     <a href="#studio"><span>AI Studio</span></a>
-    <a href="tools/index.html"><span>Tools</span></a>
     <a href="#wish"><span data-l="si">නමක් ලියන්න</span><span data-l="en">Write a name</span></a>
     <a href="#about"><span data-l="si">මා ගැන</span><span data-l="en">About</span></a>
     <a href="#contact"><span data-l="si">සම්බන්ධ වන්න</span><span data-l="en">Contact</span></a>
@@ -40,10 +44,15 @@
     <p class="name-si late"><span data-l="si">කලණ ගල්හිඳආරච්චි</span><span data-l="en">Digital creator, Sri Lanka</span></p>
     <p class="say late"><span data-l="si">මගේ විශ්වයට සාදරයෙන් පිළිගන්නවා. පහළට යන්න, ග්‍රහලෝකෙන් ග්‍රහලෝකෙට පියාඹමු.</span><span data-l="en">Welcome to my universe. Scroll to fly from world to world.</span></p>
     <div class="acts late">
-      <a class="go" href="#work"><span data-l="si">මගේ ලෝකය බලන්න</span><span data-l="en">Explore my world</span></a>
+      <a class="go" href="#today"><span data-l="si">Free tools බලන්න</span><span data-l="en">See the free tools</span></a>
       <a class="go pale" href="games/ancient-lanka/"><span data-l="si">පුරාණ ලංකාවට පිවිසෙන්න</span><span data-l="en">Enter Ancient Lanka</span></a>
     </div>
   </div>
+</section>
+
+<section class="page" id="today">
+  <h2><span data-l="si">අද මොනවද කරන්න ඕන?</span><span data-l="en">What do you need today?</span></h2>
+  <div class="tdy" data-today></div>
 </section>
 
 <section id="works" data-scene="1">
@@ -104,7 +113,7 @@
   <div class="tabs">
     <a href="studio/index.html#video">AI Video</a><a href="studio/index.html#image">AI Image</a><a href="studio/index.html#social">Social Media</a><a href="studio/index.html#mail"><span data-l="si">Mail හදාගන්න</span><span data-l="en">Fix my mail</span></a><a href="studio/index.html#trans"><span data-l="si">පරිවර්තනය</span><span data-l="en">Translate</span></a><a href="studio/index.html#cv">CV</a><a href="studio/index.html#learn"><span data-l="si">ප්‍රශ්නෙට උත්තර</span><span data-l="en">Ask a question</span></a>
   </div>
-  <div class="acts"><a class="go" href="studio/index.html"><span data-l="si">Studio එකට යන්න</span><span data-l="en">Open the studio</span></a><a class="go pale" href="tools/index.html"><span data-l="si">Free tools 20ක්</span><span data-l="en">20 free tools</span></a></div>
+  <div class="acts"><a class="go" href="studio/index.html"><span data-l="si">Studio එකට යන්න</span><span data-l="en">Open the studio</span></a></div>
 </section>
 
 <section class="page wish" id="wish" data-scene="5">
@@ -144,7 +153,10 @@
 </main>
 <script src="assets/site/three.min.js" defer></script>
 <script src="assets/site/covers.js" defer></script>
+<script src="assets/site/all-tools.js" defer></script>
+<script src="assets/site/rates.js" defer></script>
 <script src="assets/site/site.js" defer></script>
+<script src="assets/site/today.js" defer></script>
 <script src="assets/site/world.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,43 @@
+{
+ "name": "Kushan Kalana Tools",
+ "short_name": "Kushan Tools",
+ "description": "Free tools in Sinhala and English",
+ "start_url": "./tools/index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#030617",
+ "theme_color": "#030617",
+ "lang": "si",
+ "icons": [
+  {
+   "src": "assets/site/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/site/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/site/icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Light bill",
+   "url": "./tools/light-bill/index.html"
+  },
+  {
+   "name": "නිවාඩු 2027",
+   "url": "./tools/holidays-2027/index.html"
+  },
+  {
+   "name": "CV",
+   "url": "./tools/cv-maker/index.html"
+  }
+ ]
+}

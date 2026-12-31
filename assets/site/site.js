@@ -21,7 +21,7 @@ let n = 0; $$('.hero h1 .line').forEach(l => { const s = l.textContent; l.textCo
 const signs = $$('.lead h2,.work h3,.page h2'); if (!calm) signs.forEach(h => { let i = 0; const walk = n => [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(w => { if (!w.trim()) { f.append(w); return; } const s = document.createElement('span'); s.className = 'sign'; s.textContent = w; s.style.setProperty('--i', i++); f.append(s); }); c.replaceWith(f); } else if (c.nodeType === 1) { i = 0; walk(c); } }); walk(h); });
 
 const works = $$('.work'), secs = $$('[data-scene]'), links = $$('.links a');
-const marks = [['#home', '.hero'], ['#work', '#works'], ['#game', '#game'], ['#chess', '#chess'], ['#studio', '#studio'], ['#wish', '#wish'], ['#about', '#about'], ['#contact', '#contact']].map(([h, s]) => [h, $(s)]);
+const marks = [['#home', '.hero'], ['#today', '#today'], ['#work', '#works'], ['#game', '#game'], ['#chess', '#chess'], ['#studio', '#studio'], ['#wish', '#wish'], ['#about', '#about'], ['#contact', '#contact']].map(([h, s]) => [h, $(s)]);
 let queued = false;
 function paint() {
   queued = false; const h = innerHeight;
