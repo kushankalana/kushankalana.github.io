@@ -31,9 +31,17 @@ window.KK_TOOLS = [
   { id: 'power', slug: 'electricity-use', g: 3, n: ['Current යන්නේ මොකටද', 'What uses your electricity'], d: ['AC, fridge, fan එකින් එක මාසෙකට units කීයක් යනවද කියලා බලන්න.', 'See how many units your AC, fridge and fans use in a month.'], k: "current electricity watt units ac fridge fan appliance light bill විදුලි" },
   { id: 'fuel', slug: 'trip-fuel', g: 4, n: ['ගමනට තෙල් කීයක් යයිද', 'Fuel for a trip'], d: ['දුර දැම්මම තෙල් ගාණයි වියදමයි. යාළුවො එක්ක බෙදාගන්නත් පුළුවන්.', 'Fuel and cost for a trip, and how to split it with friends.'], k: "fuel petrol diesel trip gamana thel පෙට්‍රල් ඩීසල් km" },
   { id: 'build', slug: 'tiles-and-paint', g: 4, n: ['ටයිල් සහ තීන්ත', 'Tiles and paint'], d: ['කාමරේකට ටයිල් කීයක්, තීන්ත ලීටර් කීයක් ඕනද.', 'How many tiles or litres of paint a room needs.'], k: "tile paint tiles theentha house building ටයිල් තීන්ත" },
+  { id: 'calendar', slug: 'sinhala-calendar', g: 4, n: ['Calendar එක 2027', 'Sri Lankan calendar 2027'], d: ['නිවාඩු, පෝය, හඳ, රාහු කාලය එක තැන. ඕන දවසකට සටහනකුත් දාන්න.', 'Holidays, poya, the moon and Rahu kalaya, with room for your own notes.'], k: 'calendar calender litha rahu kalaya moon handa poya niwadu note reminder ලිත කැලැන්ඩර් රාහු' },
+  { id: 'money', slug: 'currency-to-rupees', g: 3, n: ['විදේශ සල්ලි රුපියල් වලට', 'Foreign money to rupees'], d: ['Dollar, dirham, riyal, euro අද රුපියල් කීයද කියලා බලන්න.', 'What dollars, dirhams, riyals and euros are worth in rupees today.'], k: 'currency exchange rate dollar dirham riyal euro pound usd aed lkr rupiyal salli ඩොලර් රියාල්' },
+  { id: 'budget', slug: 'monthly-budget', g: 3, n: ['මාසේ වියදම්', 'Monthly budget'], d: ['වියදම් දාගෙන යන්න. සල්ලි ගියේ මොකටද, තව කීයක් ඉතුරුද කියලා පේනවා.', 'Note what you spend, then see where it went and what is left.'], k: 'budget expense wiyadam salli wiyadama income track වියදම් අයවැය' },
+  { id: 'split', slug: 'split-expenses', g: 3, n: ['වියදම බෙදාගන්න', 'Split a bill'], d: ['ට්‍රිප් එකක, party එකක වියදම. කවුද කාටද කීයක් දෙන්න ඕන.', 'Trip and party costs: who owes whom, and how much.'], k: 'split bill share trip party friends bedaganna yaluwo බෙදා' },
+  { id: 'words', slug: 'amount-in-words', g: 3, n: ['සල්ලි ගාණ අකුරෙන්', 'Amount in words'], d: ['Cheque, bill වල ලියන්න ගාණ සිංහලෙන් සහ English වලින්.', 'Write an amount in Sinhala and English for cheques and bills.'], k: 'cheque check words amount akuren number චෙක් අකුරින් ගාණ' },
+  { id: 'world', slug: 'world-time', g: 4, n: ['පිටරට වෙලාව', 'Time abroad'], d: ['Dubai, Italy, Korea, Australia එකේ දැන් වෙලාව. Call කරන්න හොඳ වෙලාවක්ද?', 'The time now in Dubai, Italy, Korea and Australia, before you call.'], k: 'world time clock dubai italy korea welawa pitarata abroad වෙලාව පිටරට' },
+  { id: 'gpa', slug: 'gpa-calculator', g: 2, n: ['GPA එක', 'GPA calculator'], d: ['Campus එකේ grades දාලා GPA එක බලන්න.', 'Work out your university GPA from your grades.'], k: 'gpa university campus grade credits degree class විශ්වවිද්‍යාල' },
+  { id: 'phototext', slug: 'photo-text', g: 0, n: ['Photo එකට සිංහල අකුරු', 'Write on a photo'], d: ['ලස්සන සිංහල අකුරෙන් photo එකක් උඩ ලියන්න. Post, සුබ පැතුම් වලට.', 'Put Sinhala or English words on a photo, for posts and wishes.'], k: 'photo text akuru sinhala write post wish quote caption අකුරු' },
 ];
 window.KK_AI = [
-  { id: 'mail', n: ["Mail හදාගන්න", "Fix my mail"], k: "mail email letter english waradi" },
+  { id: 'mail', n: ["Mail හදාගන්න", "Fix my mail"], k: "mail email letter english waradi grammar check correct mistakes වැරදි හරිගස්සන්න" },
   { id: 'learn', n: ["ප්‍රශ්නෙට උත්තර (AI)", "Ask a question (AI)"], k: "question answer padam study ai prashna" },
   { id: 'trans', n: ["පරිවර්තනය", "Translate"], k: "translate sinhala english tamil pariwarthanaya" },
   { id: 'letter', n: ["ලියුම්", "Letters"], k: "letter liyum request niwadu" },
@@ -47,4 +55,6 @@ window.KK_AI = [
   { id: 'song', n: ["සිංදු prompt", "Song prompt"], k: "song sindu music suno" },
   { id: 'quiz', n: ["ප්‍රශ්න පත්‍ර", "Quiz maker"], k: "quiz mcq papers prashna pathra" },
   { id: 'singlish', n: ["Singlish → සිංහල", "Singlish to Sinhala"], k: "singlish sinhala type" },
+  { id: 'explain', n: ["English ලියුමක් තේරුම් ගන්න", "Understand an English letter"], k: "english letter explain bank theruma understand notice liyuma තේරුම" },
+  { id: 'interview', n: ["Interview එකට ලෑස්ති වෙන්න", "Interview practice"], k: "interview job rakiyawa questions ඉන්ටර්විව් රැකියා" },
 ];

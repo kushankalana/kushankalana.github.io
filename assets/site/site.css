@@ -1,22 +1,24 @@
-/* Shared by every page: letters, colours, the top bar and buttons */
-@font-face{font-family:"Gemunu Libre";src:url(fonts/gemunu-libre-sinhala-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0964-0965,U+0D80-0DFF,U+200C-200D,U+25CC}
-@font-face{font-family:"Gemunu Libre";src:url(fonts/gemunu-libre-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+/* Shared by every page: letters, colours, the top bar and buttons. Colours come from old Kandyan temple paintings. */
+@font-face{font-family:"Abhaya Libre";src:url(fonts/abhaya-libre-sinhala-800-normal.woff2) format("woff2");font-weight:800;font-display:swap;unicode-range:U+0964-0965,U+0D80-0DFF,U+200C-200D,U+25CC}
+@font-face{font-family:"Abhaya Libre";src:url(fonts/abhaya-libre-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+@font-face{font-family:"Abhaya Libre";src:url(fonts/abhaya-libre-sinhala-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0964-0965,U+0D80-0DFF,U+200C-200D,U+25CC}
+@font-face{font-family:"Abhaya Libre";src:url(fonts/abhaya-libre-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
 @font-face{font-family:"Noto Sans Sinhala";src:url(fonts/noto-sans-sinhala-sinhala-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0964-0965,U+0D80-0DFF,U+200C-200D,U+25CC}
 @font-face{font-family:"Noto Sans Sinhala";src:url(fonts/noto-sans-sinhala-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
-:root{--ink:#12312c;--soft:#3c5a53;--card:#ffffff;--ground:#e7f2e0;--line:#12312c26;--red:#c62f28;--paper:#12312c;--lamp:#0b6fc2;--cut:"Gemunu Libre","Noto Sans Sinhala",sans-serif;--body:"Noto Sans Sinhala",system-ui,sans-serif;--pad:clamp(16px,4vw,64px);--ease:cubic-bezier(.2,.85,.25,1)}
+:root{--red:#a8201a;--deep:#6f120f;--gold:#f6b93b;--pale:#ffe9b0;--ink:#2f120c;--soft:#6a4433;--leaf:#efdba6;--ground:#f3e6c2;--line:#2f120c2b;--lamp:#1f4f73;--paper:#2f120c;--cut:"Abhaya Libre","Noto Sans Sinhala",serif;--body:"Noto Sans Sinhala",system-ui,sans-serif;--pad:clamp(16px,4.6vw,76px);--ease:cubic-bezier(.2,.85,.25,1)}
 *{box-sizing:border-box}
-html{background:var(--ground)}
-body{margin:0;color:var(--ink);font:500 17px/1.7 var(--body)}
+html{overflow-x:clip;background:var(--ground);scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:500 17px/1.7 var(--body);overflow-x:clip}
 a{color:inherit}h1,h2,h3,p{margin:0}
 html[lang=si] [data-l=en],html[lang=en] [data-l=si]{display:none!important}
 :focus-visible{outline:3px solid var(--lamp);outline-offset:3px;border-radius:6px}
-.bar{display:flex;align-items:center;gap:22px;padding:16px var(--pad)}
-.brand{font:800 27px/1 var(--cut);text-decoration:none;margin-right:auto;color:#fff;background:var(--red);padding:9px 15px 10px;border-radius:9px;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--red)}
-.bar button{font:700 15px/1 var(--body);color:var(--ink);background:#fff;border:0;border-radius:9px;min-height:44px;padding:0 16px;cursor:pointer}
-.bar button:hover{background:#ffd23f}
-.go{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:10px 26px;font:700 17px/1.35 var(--body);text-decoration:none;color:#fff;background:var(--go,var(--red));border:0;border-radius:12px;cursor:pointer;box-shadow:0 5px 0 color-mix(in srgb,var(--go,var(--red)),#000 34%);transition:transform .15s,box-shadow .15s}
-.go:hover{transform:translateY(-2px);box-shadow:0 7px 0 color-mix(in srgb,var(--go,var(--red)),#000 34%)}.go:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--go,var(--red)),#000 34%)}
-.go.pale{color:var(--ink);--go:#ffd23f}
+.bar{display:flex;align-items:center;gap:12px;padding:14px var(--pad)}
+.brand{font:800 29px/1.1 var(--cut);text-decoration:none;margin-right:auto;color:var(--gold)}
+.bar button{font:700 15px/1 var(--body);color:var(--ink);background:var(--pale);border:0;border-radius:99px;min-height:44px;padding:0 18px;cursor:pointer}.bar button:hover{background:#fff}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:10px 28px;font:700 17px/1.35 var(--body);text-decoration:none;color:#fff;background:var(--go,var(--red));border:0;border-radius:99px;cursor:pointer;transition:background .2s,transform .2s}
+.go:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--go,var(--red)),#000 22%)}.go:active{transform:translateY(1px)}
+.go.pale{color:var(--ink);--go:var(--gold)}.go.pale:hover{background:#ffcf6a}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
 .set{display:flex;flex-wrap:wrap;gap:8px}.set label{position:relative}.set input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
