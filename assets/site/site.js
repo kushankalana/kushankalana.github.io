@@ -42,7 +42,7 @@ function light() { const n = who.value.trim(), g = OCC[occ()][n ? (si(n) ? 0 : 1
 $('#wishform').addEventListener('submit', e => { e.preventDefault(); who.blur(); light(); }); $$('input[name=occ]').forEach(r => r.addEventListener('change', light)); let wt = 0; who.addEventListener('input', () => { clearTimeout(wt); wt = setTimeout(light, 700); });
 $('#cp').addEventListener('click', async () => { let ok = 0; try { await navigator.clipboard.writeText(link()); ok = 1; } catch (e) {} $('#wnote').textContent = ok ? (root.lang === 'si' ? 'Link එක copy වුණා. දැන් යවන්න.' : 'Link copied. Now send it.') : link(); });
 function fromLink() { const m = location.hash.match(/^#wish=([^~]*)~?(\w*)/); if (!m) return; try { who.value = decodeURIComponent(m[1]).slice(0, 22); } catch (e) {} const r = $(`input[name=occ][value="${m[2]}"]`); if (r) r.checked = true; setTimeout(() => $('#wish').scrollIntoView({ behavior: 'instant' }), 60); }
-addEventListener('hashchange', () => { fromLink(); light(); }); fromLink(); const go = () => light(); document.fonts ? Promise.all([document.fonts.load('800 90px "Stick No Bills"', 'Aසු')]).then(go, go) : go();
+addEventListener('hashchange', () => { fromLink(); light(); }); fromLink(); const go = () => light(); document.fonts ? Promise.all([document.fonts.load('800 90px "Gemunu Libre"', 'Aසු')]).then(go, go) : go();
 
 let saved = 'si'; try { saved = localStorage.getItem('kk-lang') || 'si'; } catch (e) {}
 speak(saved === 'en' ? 'en' : 'si');

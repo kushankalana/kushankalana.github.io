@@ -59,36 +59,38 @@ summary{cursor:pointer;font:800 24px/1.3 var(--cut);padding:8px 0}details p{marg
  .tools{display:flex;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:0 var(--pad) 6px;scroll-snap-type:x proximity;scroll-padding:var(--pad)}.grp{flex:0 0 min(78vw,320px);scroll-snap-align:start;align-content:flex-start}
  .top p{margin-bottom:22px}.st main{padding-top:84px}.row .go,.row .plain{flex:1 1 auto}}
 
-/* night dress: glass panels over the lake */
-html:has(.st){background:#020b1c}
-.st:before{content:"";position:fixed;inset:-3%;z-index:-2;background:url(studio-night.webp) 50% 40%/cover;animation:drift 40s ease-in-out infinite alternate}
-.st:after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#020b1c66,#020b1cc4 60%)}
+/* night dress: glass panels over space */
+html:has(.st){background:#030617}
+.st:before{content:"";position:fixed;inset:-3%;z-index:-2;background:url(studio-space.webp) 50% 40%/cover;animation:drift 40s ease-in-out infinite alternate}
+.st:after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#03061766,#030617c4 60%)}
 @keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.1) translate(-1.5%,1%)}}
 .top h1{color:transparent;background:var(--metal) 0 0/280% 100%;-webkit-background-clip:text;background-clip:text;animation:shine 9s linear infinite}
 .top p{font-weight:500}
 .grp,.ask{clip-path:none;border-radius:24px;background:#071630e6;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c,#5fe6d2),transparent 55%)}
-.g0{--c:#ffb648}.g1{--c:#ff6f9f}.g2{--c:#5fe6d2}.g3{--c:#a98bff}.g4{--c:#ff9a62}
+.g0{--c:#7fd4ff}.g1{--c:#ff6f9f}.g2{--c:#5fe6d2}.g3{--c:#a98bff}.g4{--c:#ff9a62}
 .grp h2{color:var(--c)}
 .grp a{background:#ffffff14;border-radius:99px;padding:11px 15px;font-weight:600;transition:.25s}.grp a:hover{transform:translateY(-2px);background:#ffffff2b}
 .grp a[aria-current]{background:var(--c);color:#0b1230;box-shadow:0 0 30px color-mix(in srgb,var(--c),transparent 40%)}
-.ask:before{content:none}.ask[data-g="0"]{--c:#ffb648}.ask[data-g="1"]{--c:#ff6f9f}.ask[data-g="2"]{--c:#5fe6d2}.ask[data-g="3"]{--c:#a98bff}.ask[data-g="4"]{--c:#ff9a62}
+.ask:before{content:none}.ask[data-g="0"]{--c:#7fd4ff}.ask[data-g="1"]{--c:#ff6f9f}.ask[data-g="2"]{--c:#5fe6d2}.ask[data-g="3"]{--c:#a98bff}.ask[data-g="4"]{--c:#ff9a62}
 .ask h2{color:var(--c);padding:0}
 .st textarea,.line input{color:#fff;background:#ffffff14;border:1.5px solid #ffffff70;border-radius:18px}
 .st :is(textarea,input):focus-visible{outline-color:var(--lamp)}.st ::placeholder{color:#c3cbe6}
 .bad{color:#ffb3c4}
 .st .set{justify-content:flex-start;margin:0}.set span{background:#ffffff10}
-.st .set input:checked+span{background:#ffe2ad;color:#2a1030}
+.st .set input:checked+span{background:#cfe6ff;color:#0b1038}
 .st .plain{border:1.5px solid #ffffff8c;border-radius:99px;padding:8px 22px}.st .plain:hover{background:var(--paper);border-color:var(--paper);color:#0b1230}
 .card{background:#081a36f0;border-radius:24px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--k),transparent 50%),0 24px 60px #0007;animation:arrive .9s calc(var(--i)*.13s) var(--ease) both}
-.k0{--k:#ffb648}.k1{--k:#5fe6d2}.k2{--k:#ff6f9f}.k3{--k:#a98bff}.k4{--k:#ff9a62}
+.k0{--k:#7fd4ff}.k1{--k:#5fe6d2}.k2{--k:#ff6f9f}.k3{--k:#a98bff}.k4{--k:#ff9a62}
 @keyframes arrive{from{opacity:0;filter:blur(16px);transform:translateY(50px) scale(.96)}}
 .card h3{color:var(--k)}.card li{border-color:#ffffff24}
 .card button:not(.go,.plain){background:var(--k);color:#0b1230;border-radius:99px}.card button:not(.go,.plain):hover{background:#fff}
-.paint img{border:0;border-radius:18px;box-shadow:0 0 70px #ff9d3c50;animation:arrive 1.2s both}
-.gr path{fill:#ffb648}.gr.b path{fill:#ff6f9f}.gr.c path{fill:#5fe6d2}.gr circle{fill:#071630}
-.work-on svg{filter:drop-shadow(0 0 22px #ffb64890)}
-#said{background:#ffe2ad;color:#2a1030;border-radius:99px}
+.paint img{border:0;border-radius:18px;box-shadow:0 0 70px #7fa8ff60;animation:arrive 1.2s both}
+.gr path{fill:#7fd4ff}.gr.b path{fill:#ff6f9f}.gr.c path{fill:#5fe6d2}.gr circle{fill:#071630}
+.work-on svg{filter:drop-shadow(0 0 22px #7fd4ff90)}
+#said{background:#cfe6ff;color:#0b1038;border-radius:99px}
 .foot a{color:var(--lamp)}
 
 .st .set span{border-radius:99px}
 @media(max-width:900px){.tools{align-items:start}}
+
+.qhead{margin:6px 0 2px;font-size:clamp(22px,2.2vw,30px);line-height:1.35;overflow-wrap:anywhere}
