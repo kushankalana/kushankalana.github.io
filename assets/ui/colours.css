@@ -1,0 +1,23 @@
+/* Main, deep, ground, light and accent colour of every part of the site. */
+.c-home{--m:#3a45c4;--d:#2b34a0;--t:#eceef8;--l:#a9b2f2;--a:#ff5a4d}
+.c-help{--m:#13a8e0;--d:#00608f;--t:#d9f0fa;--l:#a5def5;--a:#f4473f}
+.c-bills{--m:#ffc21a;--d:#805300;--t:#fff1c9;--l:#ffe08a;--a:#ff6a3d}
+.c-photo{--m:#ff5a4d;--d:#b0231a;--t:#ffe4e0;--l:#ffb8b1;--a:#ffc21a}
+.c-write{--m:#4466ff;--d:#2443c9;--t:#e1e8ff;--l:#b4c4ff;--a:#ffb01f}
+.c-daily{--m:#10b3a0;--d:#00665b;--t:#d4f3ee;--l:#94e0d5;--a:#ffc21a}
+.c-job{--m:#8cc21e;--d:#4a6900;--t:#eaf5cf;--l:#cbe88e;--a:#ff7a2f}
+.c-biz{--m:#ff8a1f;--d:#9c4300;--t:#ffe9d3;--l:#ffc891;--a:#3557f5}
+.c-study{--m:#1fae62;--d:#0a6635;--t:#daf4e4;--l:#9adfb8;--a:#ff5a4d}
+.c-ai{--m:#a84bea;--d:#7420b5;--t:#f2e2fd;--l:#d9aef7;--a:#36c5f0}
+.c-fun{--m:#f2499a;--d:#ac1562;--t:#ffe2ef;--l:#ffaed3;--a:#ffc21a}
+html:has(body.c-home){background:#eceef8}
+html:has(body.c-help){background:#d9f0fa}
+html:has(body.c-bills){background:#fff1c9}
+html:has(body.c-photo){background:#ffe4e0}
+html:has(body.c-write){background:#e1e8ff}
+html:has(body.c-daily){background:#d4f3ee}
+html:has(body.c-job){background:#eaf5cf}
+html:has(body.c-biz){background:#ffe9d3}
+html:has(body.c-study){background:#daf4e4}
+html:has(body.c-ai){background:#f2e2fd}
+html:has(body.c-fun){background:#ffe2ef}

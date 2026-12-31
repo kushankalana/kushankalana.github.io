@@ -295,7 +295,7 @@ TOOLS.forEach(t => Object.assign(t, KK_TOOLS.find(x => x.id === t.id)));
 
 /* ---------- Page: one tool on its own page, named by data-tool on the body ---------- */
 const nav = $('#tools'), form = $('#ask'), out = $('#out'), cur = TOOLS.find(t => t.id === document.body.dataset.tool) || TOOLS[0];
-function drawNav() { nav.textContent = ''; GROUPS.forEach((g, i) => { if (!KK_TOOLS.some(t => t.g === i)) return; const d = el('details', 'grp g' + i, el('summary', '', T(g))), ls = el('div', 'ls'); d.open = i === cur.g; d.append(ls); KK_TOOLS.filter(t => t.g === i).forEach(t => { const a = el('a', '', T(t.n)); a.href = `../${t.slug}/index.html`; if (t.id === cur.id) a.setAttribute('aria-current', 'page'); ls.append(a); }); nav.append(d); }); }
+function drawNav() { nav.textContent = ''; GROUPS.forEach((g, i) => { if (!KK_TOOLS.some(t => t.g === i)) return; const d = el('details', 'grp g' + i, el('summary', '', T(g))), ls = el('div', 'ls'); d.open = i === cur.g; d.append(ls); KK_TOOLS.filter(t => t.g === i).forEach(t => { const a = el('a', '', T(t.n)); a.href = `../${t.slug}/index.html`; if (window.KK_ICO) a.prepend(KK_ICO(t.id, 'mi')); if (t.id === cur.id) a.setAttribute('aria-current', 'page'); ls.append(a); }); nav.append(d); }); }
 function draw() { quit.splice(0).forEach(f => f()); urls.splice(0).forEach(URL.revokeObjectURL); form.textContent = ''; out.textContent = ''; form.dataset.g = cur.g; const b = el('div', 'tool'); form.append(b); cur.run(b, out); }
 form.addEventListener('submit', e => e.preventDefault()); drawNav(); draw();
 new MutationObserver(() => { const l = root.lang === 'en' ? 'en' : 'si'; if (l !== L) { L = l; drawNav(); draw(); } }).observe(root, { attributes: true, attributeFilter: ['lang'] });
