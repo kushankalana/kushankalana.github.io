@@ -9,6 +9,10 @@ window.KK_RATES = {
   water: { from: '2024-08-21', checked: '2026-12-31', source: 'https://www.waterboard.lk/', vat: 18,
     home: [[5, 50, 300], [10, 70, 300], [15, 90, 300], [20, 100, 400], [25, 120, 500], [30, 150, 600], [40, 170, 1500], [50, 195, 3000], [75, 225, 3500], [100, 250, 4000], [Infinity, 280, 4500]],
     samurdhi: [[5, 5, 100], [10, 10, 100], [15, 15, 100], [20, 40, 100], [25, 58, 100], [30, 88, 200], [40, 105, 400], [50, 120, 650], [75, 130, 1000], [Infinity, 140, 1600]] },
+  /* Tax on salaries (APIT). free: tax-free part of a month. bands: [width in a year, %]. next: Budget 2027 proposal, from 2027-04-01 if it becomes law; then move it to now. */
+  apit: { from: '2025-04-01', checked: '2026-12-31', source: 'https://mihcm.com/blog/paye-tax-sri-lanka-budget-2027',
+    now: { free: 150000, bands: [[1e6, 6], [5e5, 18], [5e5, 24], [5e5, 30], [Infinity, 36]] },
+    next: { free: 162500, bands: [[85e4, 6], [6e5, 12], [6e5, 18], [6e5, 24], [6e5, 30], [Infinity, 36]] } },
   /* [date, Sinhala, English, kind]: p = poya, m = mercantile holiday too, '' = public and bank holiday */
   holidays: { source: 'https://www.cbsl.gov.lk/en/about/about-the-bank/bank-holidays-2027', list: [
     ['2027-01-15', 'දෙමළ තෛපොංගල් දිනය', 'Tamil Thai Pongal Day', 'm'], ['2027-01-22', 'දුරුතු පෝය', 'Duruthu Poya', 'p'], ['2027-02-04', 'ජාතික නිදහස් දිනය', 'Independence Day', 'm'], ['2027-02-20', 'නවම් පෝය', 'Navam Poya', 'p'],
