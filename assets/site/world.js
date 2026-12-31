@@ -3,7 +3,8 @@
 (() => {
 const T = window.THREE, canvas = document.getElementById('world');
 const root = document.documentElement;
-if (!T || !canvas) { root.classList.add('no-gl'); return; }
+const LK = window.KK_LANKA;
+if (!T || !canvas || !LK) { root.classList.add('no-gl'); return; }
 let renderer;
 try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
 catch (e) { root.classList.add('no-gl'); return; }
@@ -28,6 +29,7 @@ const SPOTS = [
   { a: '#020104', b: '#1a0a2e', c: '#7a3b8f', hor: '#ffb27a', neb: .45, sun: [0, .3, 1] },          // 6 the black hole
   { a: '#040a20', b: '#164a94', c: '#c0603a', hor: '#ffd9a0', neb: .4, sun: [0, .25, -1] },         // 7 sunrise from orbit
 ];
+Object.assign(SPOTS[0], { a: LK.LOOK.a, b: LK.LOOK.b, c: LK.LOOK.c, hor: LK.LOOK.hor, neb: LK.LOOK.neb, sun: LK.LOOK.sun }); // the sky of Sri Lanka at this hour
 for (const p of SPOTS) { for (const k of ['a', 'b', 'c', 'hor']) p[k] = hex(p[k]); p.sun = V(...p.sun).normalize(); }
 const now = { a: new T.Color(), b: new T.Color(), c: new T.Color(), hor: new T.Color(), sun: V(0, 0, 1), neb: 1 };
 const U = { time: { value: 0 }, px: { value: 1 }, hor: { value: now.hor }, ca: { value: now.a }, cb: { value: now.b }, cc: { value: now.c }, neb: { value: 1 }, warp: { value: 0 }, travel: { value: 0 } };
@@ -57,7 +59,7 @@ const sky = new T.Mesh(new T.SphereGeometry(600, 40, 24), mat(`varying vec3 d;vo
 /* ---------- Worlds ---------- */
 const worlds = SPOTS.map(() => { const g = new T.Group(); W.add(g); return g; });
 const AIR = `varying vec3 w;uniform vec3 ctr,L,air;uniform float R0,R1,pw;void main(){vec3 rd=normalize(w-cameraPosition);vec3 oc=ctr-cameraPosition;float t=dot(oc,rd);vec3 q=cameraPosition+rd*t-ctr;float b=length(q);float h=clamp((b-R0)/(R1-R0),0.,1.);float a=pow(1.-h,pw)*smoothstep(-.02,.0,h+.02);float s=smoothstep(-.45,.75,dot(normalize(q),L));gl_FragColor=vec4(air*a*(.06+s*1.15),1.);}`;
-function planet(i, r, kind, x, y, z, o = {}) { const g = new T.Group(); g.position.set(x, y, z); worlds[i].add(g); const L = { value: SPOTS[i].sun }, ctr = { value: V(0, 0, 0) }, rad = { value: r }, R1u = { value: r }, seg = small ? 64 : 110;
+function planet(i, r, kind, x, y, z, o = {}) { const g = new T.Group(); g.position.set(x, y, z); worlds[i].add(g); const L = { value: o.sun || SPOTS[i].sun }, ctr = { value: V(0, 0, 0) }, rad = { value: r }, R1u = { value: r }, seg = small ? 64 : 110;
   const m = new T.Mesh(new T.SphereGeometry(r, seg, seg * .7 | 0), mat(`varying vec3 o,n,w;void main(){o=normalize(position);n=normalize(mat3(modelMatrix)*normal);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
     `varying vec3 o,n,w;uniform vec3 L,air;uniform float time;${N3}\n#define KIND ${kind}\nvoid main(){vec3 N=normalize(n),v=normalize(cameraPosition-w),p=o;float day=dot(N,L);vec3 c;float spec=0.;vec3 em=vec3(0.);
     #if KIND==0
@@ -70,15 +72,27 @@ function planet(i, r, kind, x, y, z, o = {}) { const g = new T.Group(); g.positi
       float h=f3(p*2.6+f3(p*3.,4)*1.3,6);c=mix(vec3(.30,.10,.05),vec3(.92,.55,.22),smoothstep(.3,.7,h));c=mix(c,vec3(.20,.30,.12),smoothstep(.5,.62,f3(p*4.+7.,4))*.7);float cr=abs(f3(p*5.+2.,5)-.5);em=vec3(1.,.40,.08)*smoothstep(.022,0.,cr)*1.6*(.6+.4*sin(time+h*20.));
     #elif KIND==3
       float h=f3(p*3.+f3(p*2.,4),6);c=mix(vec3(.26,.46,.66),vec3(.93,.98,1.),smoothstep(.3,.62,h));float cr=abs(f3(p*4.2+5.,5)-.5);c=mix(vec3(.05,.24,.44),c,smoothstep(0.,.03,cr));em=vec3(.1,.7,1.)*smoothstep(.012,0.,cr)*.7;for(int k=0;k<7;k++){vec3 a=normalize(vec3(h3(vec3(float(k),1.,2.)),h3(vec3(3.,float(k),1.)),h3(vec3(1.,5.,float(k))))-.5);float z=.06+.13*h3(vec3(float(k)));float dd=acos(clamp(dot(p,a),-1.,1.))/z;c*=1.-.4*smoothstep(1.,.7,dd);c+=.22*smoothstep(.16,0.,abs(dd-1.));}
-    #else
+    #elif KIND==5
+  float h=f3(p*1.7+f3(p*2.,3)*.8+3.,5);c=mix(vec3(.50,.51,.56),vec3(1.,.98,.94),smoothstep(.36,.56,h));c*=.86+.28*f3(p*9.,4);for(int k=0;k<9;k++){vec3 a=normalize(vec3(h3(vec3(float(k),1.,2.)),h3(vec3(3.,float(k),1.)),h3(vec3(1.,5.,float(k))))-.5);float z=.03+.09*h3(vec3(float(k)));float dd=acos(clamp(dot(p,a),-1.,1.))/z;c*=1.-.25*smoothstep(1.,.7,dd);c+=.12*smoothstep(.2,0.,abs(dd-1.));}
+#else
       float h=f3(p*2.2*3.+f3(p*7.,3),5);c=mix(vec3(.10,.04,.24),vec3(.42,.20,.66),h);
     #endif
     float lit=smoothstep(-.12,.35,day)*max(.0,day*.85+.2);vec3 H=normalize(L+v);vec3 col=c*lit*1.18+em+vec3(1.,.93,.8)*pow(max(0.,dot(N,H)),90.)*spec*.55*smoothstep(0.,.2,day);float fr=pow(1.-max(0.,dot(N,v)),2.6);col+=air*fr*(.1+1.25*smoothstep(-.3,.5,day));gl_FragColor=vec4(col,1.);}`, { L, air: { value: hex(o.air || '#5fb4ff') } })); g.add(m);
   const a = new T.Mesh(new T.SphereGeometry(r * (o.halo || 1.2), 64, 40), mat(`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`, AIR, { L, ctr, air: { value: hex(o.air || '#5fb4ff') }, R0: rad, R1: R1u, pw: { value: o.pw || 3.2 } }, { side: T.BackSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); g.add(a);
   g.userData.tick = () => { a.getWorldPosition(ctr.value); const s = a.getWorldScale(tmpS).x; const D = ctr.value.distanceTo(camera.position), rr = r * s; rad.value = rr; R1u.value = rr * (o.halo || 1.2); m.rotation.y += (o.spin ?? .02) * dtNow; }; ticks.push([i, g.userData.tick]); if (o.tilt) m.rotation.z = o.tilt; return g; }
 const ticks = [], tmpS = V(0, 0, 0); let dtNow = 0;
-planet(0, 3.9, 0, .55, -.2, 0, { tilt: .35, air: '#4fa8ff', spin: .03, halo: 1.24 });
-const moon = planet(0, .62, 3, 0, 0, 0, { air: '#8fb6e8', halo: 1.1 });
+/* ---------- Sri Lanka: land, reefs and a sea that fades into space ---------- */
+const TILT = .92, lanka = new T.Group(), M0 = LK.moon * Math.PI * 2, moonL = V(Math.sin(M0), .12, -Math.cos(M0)).normalize(); worlds[0].add(lanka); {
+  const L = V(...LK.LOOK.sun).normalize(), ground = new T.Mesh(LK.ground(T, small), mat(`attribute float sd;varying float s,h;varying vec3 n,w;varying vec2 q;void main(){s=sd;h=position.y;q=position.xz;n=normalize(mat3(modelMatrix)*normal);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+  `varying float s,h;varying vec3 n,w;varying vec2 q;uniform vec3 L,lit,hor,cb;uniform float time,mq;${NOISE}void main(){vec3 v=normalize(cameraPosition-w),N=normalize(n);
+  if(N.z<0.&&N.y<0.)N=-N;float d=max(0.,dot(N,L));float big=vn(q*3.),fine=vn(q*22.);vec3 land=mix(vec3(.05,.20,.10),vec3(.13,.30,.11),big);land=mix(land,vec3(.30,.30,.12),smoothstep(.45,.75,vn(q*1.6+7.))*.5);land=mix(land,vec3(.03,.17,.12),smoothstep(.06,.2,h));land=mix(land,vec3(.42,.44,.40),smoothstep(.27,.42,h));land*=.75+.5*fine;land=mix(vec3(.62,.54,.36),land,smoothstep(.006,.035,s));
+  vec3 up=land*(lit*(.30+1.9*d*d)+hor*.12)+hor*pow(1.-max(0.,dot(N,v)),3.)*.22;
+  float o=max(0.,-s);vec2 f=q*9.;float e=.02;float a=vn(f+vec2(time*.35,time*.2))+.6*vn(f*2.3-vec2(time*.5,0.));float ax=vn(f+vec2(e+time*.35,time*.2))+.6*vn((f+vec2(e,0.))*2.3-vec2(time*.5,0.)),ay=vn(f+vec2(time*.35,e+time*.2))+.6*vn((f+vec2(0.,e))*2.3-vec2(time*.5,0.));vec3 W=normalize(n+vec3((a-ax)/e,0.,(a-ay)/e)*.05);
+  vec3 sea=mix(cb*.30+vec3(.0,.03,.08),vec3(.02,.10,.20),.35);sea=mix(sea,vec3(.04,.50,.56)*(.35+.65*max(lit.g,.5)),exp(-o*9.)*.95);sea+=vec3(.5,.9,1.)*exp(-o*2.4)*.05;
+  float foam=smoothstep(.62,.95,sin(o*70.-time*1.3+vn(q*8.)*5.))*exp(-o*16.);sea+=vec3(.7,.9,1.)*foam*.5;
+  vec3 H=normalize(v+normalize(vec3(.5,.9,-.55)));sea+=mix(vec3(.75,.87,1.)*mq,lit,.5)*pow(max(0.,dot(W,H)),26.)*.75;sea+=hor*pow(1.-max(0.,dot(W,v)),4.)*.35;
+  float k=smoothstep(-.004,.004,s);vec3 c=mix(sea,up,k);float al=mix(1.-smoothstep(.55,1.9,o+vn(q*1.7+3.)*.55),1.,k);gl_FragColor=vec4(c,al);}`, { L: { value: L }, lit: { value: V(...LK.LOOK.lit) }, mq: { value: .25 + .75 * (1 - Math.cos(M0)) / 2 } }, { transparent: true, side: T.DoubleSide })); lanka.add(ground); ground.renderOrder = -2; }
+const moon = planet(0, .74, 5, 0, 0, 0, { air: '#a9c8f2', halo: 1.35, sun: moonL, spin: 0 });
 planet(1, 2.45, 1, 0, 0, 0, { tilt: .25, air: '#ff9fb0', spin: .05 });
 planet(2, 3.7, 2, 0, -4.35, 0, { air: '#ff9a3c', spin: .02, halo: 1.22 });
 planet(3, 2.6, 3, 2.1, 2.2, -7, { air: '#7fe0ff', spin: .03 });
@@ -165,13 +179,14 @@ addEventListener('click', e => { if (calm || !down || Math.hypot(e.clientX - dow
 
 /* ---------- Scroll to place ---------- */
 const $ = s => document.querySelector(s), show = { phase: 0, face: 0 }, cur = { phase: 0, face: 0 }, works = [...document.querySelectorAll('.work')], scenes = [...document.querySelectorAll('[data-scene]')];
-let keys = [], span = {}, post = null, VW = 1, VH = 1, aspect = 1, dirty = true; const topOf = el => el.getBoundingClientRect().top + scrollY, NOPOST = small && innerWidth * innerHeight * (devicePixelRatio || 1) > 5e6;
+let keys = [], post = null, VW = 1, VH = 1, aspect = 1, dirty = true; const topOf = el => el.getBoundingClientRect().top + scrollY, NOPOST = (navigator.deviceMemory || 8) <= 2 || small && innerWidth * innerHeight * (devicePixelRatio || 1) > 5e6;
 function measure() { VW = innerWidth; VH = canvas.clientHeight || innerHeight; aspect = VW / VH; renderer.setPixelRatio(dpr); renderer.setSize(VW, VH, false); camera.aspect = aspect; camera.fov = aspect < .8 ? 52 : 42; if (post) { post.setPixelRatio(dpr); post.setSize(VW, VH); }
-  const h = innerHeight, end = root.scrollHeight - h; keys = [[0, 0]]; scenes.forEach((s, k) => { const a = topOf(s), t = k ? null : document.getElementById('today'), z = t ? topOf(t) + t.offsetHeight : a + s.offsetHeight; if (k) keys.push([Math.min(a - h * .12, end), k]); if (k < 7) keys.push([Math.max(a + h * .12, z - h * .8), k + .06]); }); span = { w0: topOf(works[0]), wl: topOf(works[works.length - 1]) }; dirty = true; }
-function read() { const y = scrollY; let p = 7; for (let i = 1; i < keys.length; i++) if (y <= keys[i][0]) { const [a, pa] = keys[i - 1], [b, pb] = keys[i]; p = lerp(pa, pb, clamp((y - a) / Math.max(1, b - a))); break; } show.phase = p; const n = works.length - 1, f = clamp((y - span.w0) / Math.max(1, (span.wl - span.w0) / n), 0, n), i = Math.floor(f); show.face = i + smooth(.3, .7, f - i); }
+  const h = innerHeight, end = root.scrollHeight - h; keys = [[0, 0]]; scenes.forEach((s, k) => { const a = topOf(s), z = a + s.offsetHeight; if (k) keys.push([Math.min(a - h * .12, end), k]); if (k < 7) keys.push([Math.max(a + h * .12, z - h * .8), k + .06]); });  dirty = true; }
+function read() { const y = scrollY; let p = 7; for (let i = 1; i < keys.length; i++) if (y <= keys[i][0]) { const [a, pa] = keys[i - 1], [b, pb] = keys[i]; p = lerp(pa, pb, clamp((y - a) / Math.max(1, b - a))); break; } show.phase = p; }
+addEventListener('face', e => { const n = works.length, c = Math.round(show.face); let d = ((e.detail - c) % n + n) % n; if (d > n / 2) d -= n; show.face = c + d; dirty = true; });
 
 /* ---------- Worlds made of light: tens of thousands of sparks that fly from one shape into the next ---------- */
-const PCOUNT = small ? 26000 : 64000, TAU = Math.PI * 2, R1 = () => rnd(), lightsBoost = { value: 1.75 }; let glare = null;
+const weak = (navigator.deviceMemory || 8) <= 2, PCOUNT = weak ? 14000 : small ? 26000 : 64000, TAU = Math.PI * 2, R1 = () => rnd(), lightsBoost = { value: 1.75 }; let glare = null;
 const mixC = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], rgb = h => { const c = hex(h); return [c.r, c.g, c.b]; };
 const GOLD = rgb('#ffb648'), PALE = rgb('#ffe9b8'), ROSE = rgb('#ff3f77'), RUBY = rgb('#e0203c'), TEAL = rgb('#2fe6d0'), COBALT = rgb('#3f7dff'), VIO = rgb('#9b5cff'), ICE = rgb('#a9d8ff'), FIRE = rgb('#ff6a22');
 const newShape = () => ({ p: new Float32Array(PCOUNT * 3), c: new Float32Array(PCOUNT * 3), n: 0, add(x, y, z, c, l = 1) { if (this.n >= PCOUNT) return false; const i = this.n++ * 3; this.p[i] = x; this.p[i + 1] = y; this.p[i + 2] = z; this.c[i] = c[0] * l; this.c[i + 1] = c[1] * l; this.c[i + 2] = c[2] * l; return true; } });
@@ -185,7 +200,14 @@ const fillRest = (sh, f) => { while (sh.n < PCOUNT) f(); };
 const dust = (w, h, d, c, l) => sh => { const p = [(R1() - .5) * w, Math.pow(R1(), 1.6) * h, (R1() - .5) * d]; sh.add(...p, mixC(c[0], c[1], R1()), l * (.3 + R1())); };
 
 const MAKE = [
-  () => { const sh = newShape(); fillRest(sh, () => { const a = R1() * TAU, r = 5 + Math.pow(R1(), 2) * 1.6, k = R1(); if (k < .5) sh.add(Math.cos(a) * r, (R1() - .5) * .07, Math.sin(a) * r, mixC(ICE, GOLD, R1()), .5 + R1() * .6); else sh.add((R1() - .5) * 26, (R1() - .5) * 15, -R1() * 14, ICE, .18 * R1()); }); return sh; }, // a belt of ice around the first world
+  () => { // towns, roads, coast and the Mahaweli, laid on the land
+    const sh = newShape(), N = PCOUNT, g = () => (R1() + R1() + R1() - 1.5) / 1.5, lamp = LK.LOOK.lamp, put = (x, y, c, l, up = 0) => sh.add(x, LK.high(x, y) + .035 + up, -y, c, l);
+    const tot = LK.TOWNS.reduce((q, t) => q + t.w, 0); LK.TOWNS.forEach(t => { const n = N * .34 * t.w / tot | 0, r = .06 + .075 * Math.sqrt(t.w); for (let i = 0; i < n; i++) { const x = t.p[0] + g() * r, y = t.p[1] + g() * r * 1.15; if (LK.inside(x, y)) put(x, y, mixC(PALE, GOLD, R1()), (.22 + R1() * .5) * lamp, R1() * .03); } });
+    const line = (pts, n, c, l, w) => { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const e = L[L.length - 1]; for (let k = 0; k < n * e; k++) { const q = R1() * e, i = Math.max(1, L.findIndex(v => v >= q)), t = (q - L[i - 1]) / (L[i] - L[i - 1]), A = pts[i - 1], B = pts[i], b = Math.sin(t * Math.PI) * (LK.vn(q * 4, i * 7 + pts[0][0] * 9) - .5) * .28, x = lerp(A[0], B[0], t) + b * (B[1] - A[1]) / (L[i] - L[i - 1]) + g() * w, y = lerp(A[1], B[1], t) - b * (B[0] - A[0]) / (L[i] - L[i - 1]) + g() * w; if (LK.inside(x, y)) put(x, y, mixC(c[0], c[1], R1()), l * (.5 + R1() * .7)); } };
+    LK.ROADS.forEach(p => line(p, N * .0042, [GOLD, FIRE], .5 * lamp, .008)); line(LK.RIVER, N * .013, [TEAL, ICE], .36, .014);
+    LK.RINGS.forEach(r => { let e = 0; r.forEach((p, i) => { const q = r[(i + 1) % r.length]; for (e += Math.hypot(q[0] - p[0], q[1] - p[1]) * N * .0092; e > 1; e--) { const t = R1(); sh.add(lerp(p[0], q[0], t) + g() * .012, .02, -lerp(p[1], q[1], t) + g() * .012, mixC(ICE, TEAL, R1() * .7), .45); } }); });
+    for (let i = 0; i < N * .16; i++) { const x = g() * 2.3, y = (R1() - .5) * 7.8; if (LK.inside(x, y) && R1() < (x < 0 && y < -.6 ? 1 : .42)) put(x, y, mixC(GOLD, PALE, R1()), .34 * lamp); }
+    fillRest(sh, () => { const a = R1() * TAU, r = 2.6 + Math.pow(R1(), 1.6) * 5.5; if (R1() < .55) sh.add(Math.cos(a) * r * .8, R1() * .05 + Math.pow(R1(), 5) * 2, Math.sin(a) * r * 1.1, mixC(ICE, COBALT, R1()), .2 + R1() * .35); else sh.add((R1() - .5) * 24, Math.pow(R1(), 2) * 6 - 1, (R1() - .5) * 14 - 3, R1() < .5 ? GOLD : ICE, .16 * R1()); }); return sh; },
   () => { const sh = newShape(); fillRest(sh, () => { let r = 3.15 + R1() * 2.5; const a = R1() * TAU, gap = Math.abs(r - 4.55) < .13 || Math.abs(r - 3.72) < .05; if (gap) return; const band = .4 + .6 * Math.abs(Math.sin(r * 9.3) * Math.sin(r * 23.7)); sh.add(Math.cos(a) * r, (R1() - .5) * .03, Math.sin(a) * r, mixC(mixC(GOLD, ROSE, clamp((r - 3.1) / 1.6)), VIO, clamp((r - 4.5) / 1.1)), band); }); return sh; }, // rings
   () => { // the lost kingdom
     const sh = newShape(), N = PCOUNT, noise = (a, y) => .11 * Math.sin(a * 3 + y * 1.7) + .07 * Math.sin(a * 7 - y * 3.1) + .04 * Math.sin(a * 13 + y * 7);
@@ -227,8 +249,8 @@ const lightsP = new T.Points(lg, mat(`attribute vec3 b,ca,cb,sd;uniform float k,
 let pair = -1, born = calm ? 1 : 0, lastM = V(0, 0, 0);
 function loadPair(i) { pair = i; const a = shapeOf(i), b = shapeOf(Math.min(7, i + 1)); pA.array.set(a.p); cA.array.set(a.c); pB.array.set(b.p); cB.array.set(b.c); [pA, pB, cA, cB].forEach(x => { x.needsUpdate = true; }); }
 
-const SPOT = [[.55, -.2, 0, .92, .32, .34], [0, 0, 0, 1, .3, .42], [0, -1.05, 0, .8, 0, 0], [.4, -3.0, -5, .95, 0, 0], [0, 0, 0, 1, 0, .1], [0, -.05, -1.5, .92, 0, 0], [0, 0, -1, 1, .24, .2], [0, 0, 0, 1, 0, 0]]; // light shapes: x, y, z, size, tilt
-function lightsTick(t, dt, e, narrow) { const ph = clamp(cur.phase, 0, 6.999), i = Math.floor(ph), f = ph - i; if (i !== pair) loadPair(i); lightU.k.value = smooth(.08, .94, f); const A = SPOT[i], B = SPOT[i + 1], yaw = k => k === 0 ? t * .05 : k === 1 ? t * .06 : k === 4 ? t * .16 + turn : k === 5 ? Math.sin(t * .4) * .1 : k === 6 ? -t * .12 : Math.sin(t * .22) * .22 + ptr.sx * .3 + turn;
+const SPOT = [[0, 0, 0, 1, TILT, 0], [0, 0, 0, 1, .3, .42], [0, -1.05, 0, .8, 0, 0], [.4, -3.0, -5, .95, 0, 0], [0, 0, 0, 1, 0, .1], [0, -.05, -1.5, .92, 0, 0], [0, 0, -1, 1, .24, .2], [0, 0, 0, 1, 0, 0]]; // light shapes: x, y, z, size, tilt
+function lightsTick(t, dt, e, narrow) { const ph = clamp(cur.phase, 0, 6.999), i = Math.floor(ph), f = ph - i; if (i !== pair) loadPair(i); lightU.k.value = smooth(.08, .94, f); const A = SPOT[i], B = SPOT[i + 1], yaw = k => k === 0 ? lanka.rotation.y : k === 1 ? t * .06 : k === 4 ? t * .16 + turn : k === 5 ? Math.sin(t * .4) * .1 : k === 6 ? -t * .12 : Math.sin(t * .22) * .22 + ptr.sx * .3 + turn;
   const ws = k => k === 5 ? (narrow ? .78 : Math.min(1.05, 1.55 * aspect)) : 1; lightU.offA.value.set(A[0], A[1] + (i === 5 && narrow ? 3 : 0), A[2]); lightU.offB.value.set(B[0], B[1] + (i === 4 && narrow ? 3 : 0), B[2]); lightU.sA.value = A[3] * ws(i); lightU.sB.value = B[3] * ws(i + 1); lightU.yA.value = yaw(i); lightU.yB.value = yaw(i + 1); lightU.tA.value.set(A[4], A[5]); lightU.tB.value.set(B[4], B[5]); const gn = narrow ? .6 : 1; lightU.gA.value = GAIN[i] * gn; lightU.gB.value = GAIN[i + 1] * gn; lightU.vh.value = VH * 1.25; born = Math.min(1, born + dt / 4); lightU.born.value = born;
   if (!calm) { ray.set(ptr.x, -ptr.y, .5).unproject(camera).sub(camera.position).normalize(); lastM.copy(camera.position).addScaledVector(ray, -camera.position.z / ray.z).divideScalar(W.scale.x); lightU.mouse.value.lerp(lastM, e); } fireTick(t); }
 
@@ -242,10 +264,10 @@ function shootFire(t, p) { const i = fwN++ % BN2, q = fwAt[i]; q.x = (R1() - .5)
 function fireTick(t) { const on = Math.abs(cur.phase - 5) < .3; fw.visible = on || t - fwAt[(fwN + BN2 - 1) % BN2].w < 5; if (on && !calm && t > fwNext) { shootFire(t); fwNext = t + .5 + R1() * 1.3; } }
 
 /* ---------- Loop ---------- */
-let last = 0, dpr = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.6), slow = 0, frames = 0, intro = calm ? 1 : 0, warp = 0, prev = 0; U.px.value = dpr;
+let lite = false, skip = false, last = 0, dpr = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.6), slow = 0, frames = 0, intro = calm ? 1 : 0, warp = 0, prev = 0; U.px.value = dpr;
 function draw(ms) {
-  requestAnimationFrame(draw); const dt = Math.min(.06, (ms - last) / 1000 || .016), raw = ms - last; last = ms; if (document.hidden) return; read();
-  if (++frames > 40 && raw < 400) { slow = slow * .95 + raw * .05; if (slow > 30 && dpr > .6) { dpr = Math.max(.6, dpr * .8); U.px.value = dpr; if (dpr < .8 && post) { post = null; lightsBoost.value = 2.2; } measure(); frames = 0; slow = 0; } }
+  requestAnimationFrame(draw); if (lite && (skip = !skip) && drag === null) return; const dt = Math.min(.06, (ms - last) / 1000 || .016), raw = ms - last; last = ms; if (document.hidden) return; read();
+  if (++frames > 40 && raw < 400) { slow = slow * .95 + raw * .05; if (slow > 30 && dpr > .6) { dpr = Math.max(.6, dpr * .8); U.px.value = dpr; if (dpr < .8 && post) { post = null; lightsBoost.value = 2.2; } measure(); frames = 0; slow = 0; } else if (slow > 45 && !lite) lite = true; }
   const e = calm ? 1 : 1 - Math.exp(-dt * 4.6); let moved = 0; for (const k in cur) { const d = show[k] - cur[k]; moved += Math.abs(d); cur[k] += d * e; } if (calm && moved < .0005 && !dirty) return; dirty = false; dtNow = calm ? 0 : dt;
   if (!calm) U.time.value += dt; else U.time.value = 12; const t = U.time.value; intro = Math.min(1, intro + dt / 3.4); const inn = 1 - Math.pow(1 - intro, 3), v = Math.abs(cur.phase - prev) / Math.max(.001, dt); prev = cur.phase; warp += (clamp(v * .9 + (1 - inn) * 1.3, 0, 1.4) - warp) * (1 - Math.exp(-dt * 5)); U.warp.value = calm ? 0 : warp; U.travel.value += dt * (1.6 + warp * 120);
   const ph = clamp(cur.phase, 0, 7), i = Math.min(6, Math.floor(ph)), f = smooth(0, 1, ph - i), A = SPOTS[i], B = SPOTS[i + 1]; for (const k of ['a', 'b', 'c', 'hor']) now[k].copy(A[k]).lerp(B[k], f); U.neb.value = lerp(A.neb, B.neb, f);
@@ -253,7 +275,7 @@ function draw(ms) {
   const narrow = aspect < .8, S = narrow ? clamp(5.4 * aspect / 3.75, .4, 1) : clamp(aspect / 1.6, .72, 1); W.scale.setScalar(S); camera.position.set(ptr.sx * .55, -ptr.sy * .35, 12 + (1 - inn) * 26); camera.lookAt(0, 0, 0); camera.fov = (narrow ? 52 : 42) + (calm ? 0 : warp * 13); sky.position.copy(camera.position); sky.rotation.set(ph * .09, ph * .42, 0);
   const mid = k => k === 5 || k === 7 ? 0 : 1, o = lerp(mid(i), mid(i + 1), f); if (narrow) camera.setViewOffset(VW, VH, 0, VH * .235 * o, VW, VH); else camera.setViewOffset(VW, VH, -VW * .215 * o, 0, VW, VH);
   worlds.forEach((g, k) => { const d = cur.phase - k - (k < 7 ? .03 : 0); g.visible = Math.abs(d) < .93; if (!g.visible) return; const q = Math.max(0, Math.abs(d) - .03); if (d < 0) { const z = Math.pow(q, 2.1); g.position.set(-z * 22, z * 14, -z * 300); g.scale.setScalar(1); } else { const z = Math.pow(q, 1.7); g.position.set(z * 34, -z * 16, z * 34); g.scale.setScalar(1 + z); } g.rotation.y = -d * .8; if (narrow && k === 7) g.position.y -= 2.1; });
-  ticks.forEach(([k, fn]) => worlds[k].visible && fn()); moon.position.set(Math.cos(t * .13 + 2.4) * 6.4, 2.1 + Math.sin(t * .13) * .9, Math.sin(t * .13 + 2.4) * 5);
+  ticks.forEach(([k, fn]) => worlds[k].visible && fn()); moon.position.set(narrow ? 1.75 : 3.7, (narrow ? 2.5 : 3.05) + Math.sin(t * .3) * .05, -2.2); lanka.rotation.set(TILT, (calm ? .06 : Math.sin(t * .16) * .1) + ptr.sx * .14 + turn, 0);
   if (worlds[1].visible) { const near = narrow ? 3.4 : 4.2; screens.forEach((m, k) => { let a = (k - cur.face) * Math.PI / 2 + turn * .7; const c = Math.cos(a), s = Math.sin(a), fr = Math.max(0, c); m.position.set(s * 5.2, Math.sin(t * .9 + k) * .08 - .2 + (1 - fr) * .5, c * near - .6); m.rotation.y = a * .75; m.scale.setScalar(.5 + .5 * fr * fr); m.material.uniforms.a.value = .25 + .75 * smooth(-.4, .8, c); m.renderOrder = c > 0 ? 6 : 1; }); }
   coreG.material.uniforms.a.value = narrow ? .4 : .8; core.rotation.y = t * .2; core.scale.setScalar(1.05 + Math.sin(t * 1.8) * .04); if (hole.visible = worlds[6].visible) { hole.getWorldPosition(hole.material.uniforms.ctr.value); const s = hole.getWorldScale(tmpS).x; hole.material.uniforms.sc.value = s * .92; hole.lookAt(camera.position); }
   const cd = Math.abs(cur.phase - 3), cv = 1 - smooth(.12, .8, cd); chess.visible = cv > .01; if (chess.visible) { chess.position.set((cur.phase - 3) * 6, -1.1 + Math.sin(t * .7) * .08 - (1 - cv) * 6, 1.4); chess.scale.setScalar(narrow ? .74 : .66); chess.rotation.set(narrow ? .62 : .42, -.62 + turn + ptr.sx * .35 + Math.sin(t * .15) * .12 + (1 - cv) * -2, 0); if (!calm && cv > .7) play(t); }

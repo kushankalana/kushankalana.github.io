@@ -14,24 +14,25 @@ menu.addEventListener('click', () => open(!root.classList.contains('open')));
 $$('.links a').forEach(a => a.addEventListener('click', () => open(false)));
 addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('open')) { open(false); menu.focus(); } });
 
-// the name, letter by letter
-let n = 0; $$('.hero h1 .line').forEach(l => { const s = l.textContent; l.textContent = ''; [...s].forEach(c => { const i = document.createElement('i'); i.textContent = c; i.style.setProperty('--i', n++); l.append(i); }); });
-
 // titles fold up from the page, word by word
-const signs = $$('.lead h2,.work h3,.page h2'); if (!calm) signs.forEach(h => { let i = 0; const walk = n => [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(w => { if (!w.trim()) { f.append(w); return; } const s = document.createElement('span'); s.className = 'sign'; s.textContent = w; s.style.setProperty('--i', i++); f.append(s); }); c.replaceWith(f); } else if (c.nodeType === 1) { i = 0; walk(c); } }); walk(h); });
+const signs = $$('.hero h1,.page h2'); if (!calm) signs.forEach(h => { let i = 0; const walk = n => [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(w => { if (!w.trim()) { f.append(w); return; } const s = document.createElement('span'); s.className = 'sign'; s.textContent = w; s.style.setProperty('--i', i++); f.append(s); }); c.replaceWith(f); } else if (c.nodeType === 1) { i = 0; walk(c); } }); walk(h); });
 
 const works = $$('.work'), secs = $$('[data-scene]'), links = $$('.links a');
-const marks = [['#home', '.hero'], ['#today', '#today'], ['#work', '#works'], ['#game', '#game'], ['#chess', '#chess'], ['#studio', '#studio'], ['#wish', '#wish'], ['#about', '#about'], ['#contact', '#contact']].map(([h, s]) => [h, $(s)]);
+const marks = [['#home', '.hero'], ['#works', '#works'], ['#game', '#game'], ['#chess', '#chess'], ['#studio', '#studio'], ['#wish', '#wish'], ['#about', '#about'], ['#contact', '#contact']].map(([h, s]) => [h, $(s)]);
 let queued = false;
 function paint() {
   queued = false; const h = innerHeight;
-  works.forEach(e => { const r = e.getBoundingClientRect(); e.classList.toggle('on', r.top < h * .45 && r.top > -h * .5); });
   signs.forEach(s => { const b = s.getBoundingClientRect(), v = b.top < h * .86 && b.bottom > 0; if (v !== s.classList.contains('seen')) s.classList.toggle('seen', v); });
   let here = marks[0][0], n = 0; marks.forEach(([id, el], i) => { if (el.getBoundingClientRect().top < h * .57) { here = id; n = i; } });
   links.forEach(a => a.getAttribute('href') === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 }
 const ask = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
 addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); addEventListener('load', ask);
+
+// my four pages: one is open, and its screen comes to the front of the planet
+let face = 0, held = calm, seen = false; const btns = works.map(w => w.querySelector('button')), pick = i => { face = i; works.forEach((w, k) => { w.classList.toggle('on', k === i); btns[k].setAttribute('aria-expanded', k === i); w.querySelector('.more').inert = k !== i; }); dispatchEvent(new CustomEvent('face', { detail: i })); };
+btns.forEach((b, i) => b.addEventListener('click', () => { held = true; pick(i); })); const box = $('.list'); box.addEventListener('focusin', () => { held = true; }); box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') held = true; }); box.addEventListener('pointerleave', () => { if (!calm && !box.contains(document.activeElement)) held = false; });
+new IntersectionObserver(e => { seen = e[0].isIntersecting; }, { threshold: .4 }).observe(box); setInterval(() => { if (seen && !held && !document.hidden) pick((face + 1) % works.length); }, 5200); pick(0);
 
 $('#year').textContent = new Date().getFullYear();
 // a name written in light, and a link that carries it
