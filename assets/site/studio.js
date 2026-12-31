@@ -75,7 +75,7 @@ const SINGLISH = (() => { const V = [['aae', 'ඈ', 'ෑ'], ['aee', 'ඈ', 'ෑ'
 
 /* ---------- The tools ---------- */
 const LG = ['lang', [['si', 'සිංහල'], ['en', 'English']]], RT = ['ratio', [['9:16', '9:16 Reel'], ['16:9', '16:9 YouTube'], ['1:1', '1:1']]], TN = (...a) => ['tone', a], CT = ['cat', CAT];
-const inLang = v => v.lang === 'en' ? 'Write in simple, natural English.' : 'Write in natural everyday spoken-style Sinhala script, the way Sri Lankans really talk. Never translate word for word. Common English words may stay in English.';
+const inLang = v => v.lang === 'en' ? 'Write in simple, natural English.' : 'Write in natural everyday spoken-style Sinhala script, the way Sri Lankans really talk. Never translate word for word. Common English words may stay in English. Use Sinhala letters only, never letters from another Indian script. Call the reader "ඔයා". Never call the reader පුතේ, දුවේ, ළමයි, මල්ලි or නංගි.';
 const EN = 'Write the prompts in English whatever language the idea is in.';
 const social = (v, s) => { const t = topicOf(v), l = v.lang; v.script = v.idea; v.platform = v.platform || 'Facebook'; const ht = hashtags(v, v.idea); return [[['Hooks', 'Hooks'], fill(pick(HOOK[v.cat][l], 4, s), t)], [['Titles', 'Titles'], fill(pick(TITLE[v.cat][l], 3, s), t)], [['Description', 'Description'], join(sents(v.idea).slice(0, 4).join(' '), '', pick(CTA[l], 1, s)[0], '', ht)], [['Hashtags', 'Hashtags'], ht], [['Thumbnail text', 'Thumbnail text'], pick(THUMB[v.cat][l], 3, s)]]; };
 const GROUPS = [['AI Prompts', 'AI prompts'], ['Social media', 'Social media'], ['වැඩ', 'Work'], ['ඉගෙනීම', 'Study'], ['ජීවිතේට', 'Everyday']];
@@ -144,7 +144,10 @@ const system = (t, v) => `${BASE}\n\n${t.sys(v)}\n\nSections, in this order:\n${
 const isSinhalaOut = (t, v) => v.lang === 'si' && t.id !== 'claude';
 const wait = (ms, sig) => new Promise((ok, no) => { const i = setTimeout(ok, ms); sig.addEventListener('abort', () => { clearTimeout(i); no(new DOMException('', 'AbortError')); }, { once: true }); });
 async function slot(k, sig, say) { for (;;) { const left = 46000 - (Date.now() - (store.get(k) || 0)); if (left <= 0 || left > 46000) break; say(Math.ceil(left / 1000)); await wait(Math.min(1000, left), sig); } say(0); }
-const clean = s => { s = (s || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim(); if (s.length < 2) throw new Error('empty'); return s; };
+/* The AI sometimes slips a letter from a neighbouring script into a Sinhala word. The blocks share one layout, so it can be put right. */
+const SIB = [...'කඛගඝඞචඡජඣඤටඨඩඪණතථදධනනපඵබභමයරරලළළවශෂසහ'], SIV = { 0x3E: 'ා', 0x3F: 'ි', 0x40: 'ී', 0x41: 'ු', 0x42: 'ූ', 0x43: 'ෘ', 0x46: 'ෙ', 0x47: 'ේ', 0x48: 'ෛ', 0x4A: 'ො', 0x4B: 'ෝ', 0x4C: 'ෞ', 0x4D: '්', 0x02: 'ං' };
+const oneScript = s => s.replace(/(?<=[\u0D80-\u0DFF]\u200d?)[\u0900-\u0D7F]+|[\u0900-\u0D7F]+(?=[\u0D80-\u0DFF])/g, w => [...w].map(c => { const o = c.charCodeAt(0) & 0x7F; return SIB[o - 0x15] || SIV[o] || c; }).join(''));
+const clean = s => { s = oneScript(s || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim(); if (s.length < 2) throw new Error('empty'); return s; };
 const LINK = () => { const u = (window.KK_TRANSLATE || '').trim(); return /^https:\/\/script\.google\.com\/.+\/exec$/.test(u) ? u : ''; };
 let siteAiOff = 0; const rest = ms => { siteAiOff = Date.now() + ms; store.set('kk-site-ai-off', siteAiOff); };
 /* The owner's Google script also answers with Gemini when it holds a key. When it cannot, it is left alone for a while. */
