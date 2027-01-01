@@ -290,7 +290,7 @@ const TOOLS = [
   const ready = async () => { try { await Promise.all([document.fonts.load(`${s.f.slice(0, 3)} 40px ${s.f.slice(4)}`, 'සුබ'), document.fonts.load(`${s.f.slice(0, 3)} 40px ${s.f.slice(4)}`, 'Abc')]); } catch (e) {} paint(); }; live(ed, paint); b.append(drop('image/*', false, ['Photo එකක් තෝරන්න', 'Choose a photo'], async a => { im = await picture(a[0]); ed.hidden = false; await ready(); }), ed); } },
 ];
 
-if (window.KK_MORE) TOOLS.push(...KK_MORE({ T, en: () => L === 'en', el, btn, row, tell, copy, field, num, grid, note, bad, live, money, fig, answer, chips, save, size, base, lib, drop, picture, sheet, toBlob, scaled, framer, store, shot, openPdf, pdfPage, pdfBad, later, orderly }));
+['KK_MORE', 'KK_MORE3', 'KK_MORE4'].forEach(k => { if (window[k]) TOOLS.push(...window[k]({ T, en: () => L === 'en', el, btn, row, tell, copy, field, num, grid, note, bad, live, money, fig, answer, chips, save, size, base, lib, drop, picture, sheet, toBlob, scaled, framer, store, shot, openPdf, pdfPage, pdfBad, later, orderly })); });
 TOOLS.forEach(t => Object.assign(t, KK_TOOLS.find(x => x.id === t.id)));
 
 /* ---------- Page: one tool on its own page, named by data-tool on the body ---------- */
