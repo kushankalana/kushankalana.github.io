@@ -267,4 +267,6 @@ const key = $('#gkey'); key.value = store.get('kk-gemini') || ''; $('#gform').ad
 const lang = $('#lang'); function speak() { root.lang = L; lang.textContent = L === 'si' ? 'English' : 'සිංහල'; lang.lang = L === 'si' ? 'en' : 'si'; }
 lang.addEventListener('click', () => { const v = vals(); L = L === 'si' ? 'en' : 'si'; try { localStorage.setItem('kk-lang', L); } catch (e) {} speak(); drawNav(); delete v.lang; drawForm(v); if (last) show(last.list, last.by, last.t, last.v, last.note); });
 speak(); open();
+/* a mail typed on the home page is mended at once */
+try { if (sessionStorage.getItem('kk-run') === cur.id && $('#idea').value.trim()) run(); sessionStorage.removeItem('kk-run'); } catch (e) {}
 })();
