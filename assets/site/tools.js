@@ -66,7 +66,7 @@ async function qr(text) { await lib('qrcode.js'); qrcode.stringToBytes = s => [.
 function qrDraw(q, dark, light, px = 1000) { const n = q.getModuleCount(), m = 4, k = Math.max(1, Math.floor(px / (n + m * 2))), [c, x] = sheet(k * (n + m * 2), k * (n + m * 2)); x.fillStyle = light; x.fillRect(0, 0, c.width, c.height); x.fillStyle = dark; for (let r = 0; r < n; r++) for (let i = 0; i < n; i++) if (q.isDark(r, i)) x.fillRect((i + m) * k, (r + m) * k, k, k); return c; }
 
 /* ---------- PDF pages, paper photos, bills and tax ---------- */
-async function openPdf(f) { await lib('pdf-view.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS + 'pdf-view.worker.min.js'; return pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise; }
+async function openPdf(f, password) { await lib('pdf-view.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = LIBS + 'pdf-view.worker.min.js'; return pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false, password }).promise; }
 /* One page as a picture, with its size in points */
 async function pdfPage(src, i, dpi) { const p = await src.getPage(i), v = p.getViewport({ scale: 1 }), k = Math.min(dpi / 72, 3200 / Math.max(v.width, v.height)), w = p.getViewport({ scale: k }), [c, x] = sheet(w.width, w.height); await p.render({ canvasContext: x, viewport: w }).promise; p.cleanup(); return [c, v.width, v.height]; }
 const pdfBad = e => bad(e && e.name === 'PasswordException' ? ['මේ PDF එකට password එකක් තියෙනවා. ඒක අයින් කරලා දාන්න.', 'This PDF has a password. Remove it first.'] : ['මේ PDF එක open කරන්න බෑ. File එක කැඩිලා වෙන්න පුළුවන්.', 'This PDF cannot be opened. The file may be damaged.']);
@@ -290,7 +290,7 @@ const TOOLS = [
   const ready = async () => { try { await Promise.all([document.fonts.load(`${s.f.slice(0, 3)} 40px ${s.f.slice(4)}`, 'සුබ'), document.fonts.load(`${s.f.slice(0, 3)} 40px ${s.f.slice(4)}`, 'Abc')]); } catch (e) {} paint(); }; live(ed, paint); b.append(drop('image/*', false, ['Photo එකක් තෝරන්න', 'Choose a photo'], async a => { im = await picture(a[0]); ed.hidden = false; await ready(); }), ed); } },
 ];
 
-['KK_MORE', 'KK_MORE3', 'KK_MORE4'].forEach(k => { if (window[k]) TOOLS.push(...window[k]({ T, en: () => L === 'en', el, btn, row, tell, copy, field, num, grid, note, bad, live, money, fig, answer, chips, save, size, base, lib, drop, picture, sheet, toBlob, scaled, framer, store, shot, openPdf, pdfPage, pdfBad, later, orderly })); });
+['KK_MORE', 'KK_MORE3', 'KK_MORE4', 'KK_MORE5'].forEach(k => { if (window[k]) TOOLS.push(...window[k]({ T, en: () => L === 'en', el, btn, row, tell, copy, field, num, grid, note, bad, live, money, fig, answer, chips, save, size, base, lib, drop, picture, sheet, toBlob, scaled, framer, store, shot, openPdf, pdfPage, pdfBad, later, orderly })); });
 TOOLS.forEach(t => Object.assign(t, KK_TOOLS.find(x => x.id === t.id)));
 
 /* ---------- Page: one tool on its own page, named by data-tool on the body ---------- */
