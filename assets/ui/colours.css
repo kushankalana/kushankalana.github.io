@@ -1,13 +1,13 @@
-/* Colours of every part of the site. --s stage, --k letters on it, --d letters on white. */
-.c-home{--s:#c5281c;--k:#fff6e4;--d:#a11a14;--m:#d8493d;--g:#c5281c;--b:#a11a14;--t:#fff;--l:#d8493d}
-.c-help{--s:#0e7c7b;--k:#fff6e4;--d:#0b5f5e;--m:#2b9a98;--g:#0e7c7b;--b:#0b5f5e;--t:#fff;--l:#2b9a98}
-.c-bills{--s:#17234f;--k:#ffd257;--d:#17234f;--m:#3c4c8e;--g:#17234f;--b:#17234f;--t:#fff;--l:#3c4c8e}
-.c-photo{--s:#f4663c;--k:#2a0c05;--d:#a8340f;--m:#f88a66;--g:#f4663c;--b:#a8340f;--t:#fff;--l:#f88a66}
-.c-write{--s:#2747c7;--k:#fff6e4;--d:#2238a8;--m:#5470e0;--g:#2747c7;--b:#2238a8;--t:#fff;--l:#5470e0}
-.c-daily{--s:#f8c62f;--k:#2a1605;--d:#7c5200;--m:#ffdb72;--g:#f8c62f;--b:#7c5200;--t:#fff;--l:#ffdb72}
-.c-news{--s:#8fd6bb;--k:#0f2b20;--d:#1c6347;--m:#b4e6d2;--g:#8fd6bb;--b:#1c6347;--t:#fff;--l:#b4e6d2}
-.c-job{--s:#0f5b3e;--k:#ffe9b0;--d:#0f5b3e;--m:#2f8160;--g:#0f5b3e;--b:#0f5b3e;--t:#fff;--l:#2f8160}
-.c-biz{--s:#f59bb0;--k:#3a0716;--d:#a3234f;--m:#fbbecb;--g:#f59bb0;--b:#a3234f;--t:#fff;--l:#fbbecb}
-.c-study{--s:#ffc07a;--k:#2f1502;--d:#8f4700;--m:#ffd6a6;--g:#ffc07a;--b:#8f4700;--t:#fff;--l:#ffd6a6}
-.c-ai{--s:#b7a3ff;--k:#1d0d47;--d:#5730ad;--m:#d2c6ff;--g:#b7a3ff;--b:#5730ad;--t:#fff;--l:#d2c6ff}
-.c-fun{--s:#c6dc3c;--k:#1d2402;--d:#566600;--m:#dcec7c;--g:#c6dc3c;--b:#566600;--t:#fff;--l:#dcec7c}
+/* Colours of every part of the site. --s block, --k letters on it, --d letters on white, --l pale ground. */
+.c-write{--s:#2447d8;--k:#ffffff;--d:#1c3bb8;--l:#eaeefd;--m:#2447d8;--g:#2447d8;--b:#1c3bb8;--t:#fff}
+.c-job{--s:#ffc39a;--k:#17142b;--d:#a33a10;--l:#fff1e6;--m:#ffc39a;--g:#ffc39a;--b:#a33a10;--t:#fff}
+.c-study{--s:#f6b93f;--k:#17142b;--d:#8a1a3a;--l:#fef4df;--m:#f6b93f;--g:#f6b93f;--b:#8a1a3a;--t:#fff}
+.c-photo{--s:#f59bb0;--k:#17142b;--d:#96265f;--l:#fdeaef;--m:#f59bb0;--g:#f59bb0;--b:#96265f;--t:#fff}
+.c-ai{--s:#3d1d86;--k:#ffffff;--d:#4a23a6;--l:#efe9fc;--m:#3d1d86;--g:#3d1d86;--b:#4a23a6;--t:#fff}
+.c-biz{--s:#0e7a5b;--k:#ffffff;--d:#0a6147;--l:#e2f3ed;--m:#0e7a5b;--g:#0e7a5b;--b:#0a6147;--t:#fff}
+.c-help{--s:#9ccdf3;--k:#17142b;--d:#1f3f9c;--l:#e8f3fd;--m:#9ccdf3;--g:#9ccdf3;--b:#1f3f9c;--t:#fff}
+.c-bills{--s:#341545;--k:#ffffff;--d:#5b2378;--l:#f1e9f5;--m:#341545;--g:#341545;--b:#5b2378;--t:#fff}
+.c-daily{--s:#74c0f0;--k:#17142b;--d:#14609f;--l:#e4f4fd;--m:#74c0f0;--g:#74c0f0;--b:#14609f;--t:#fff}
+.c-news{--s:#c93f2d;--k:#ffffff;--d:#a92e1e;--l:#fcebe8;--m:#c93f2d;--g:#c93f2d;--b:#a92e1e;--t:#fff}
+.c-fun{--s:#cc2f70;--k:#ffffff;--d:#a81f58;--l:#fbe8f0;--m:#cc2f70;--g:#cc2f70;--b:#a81f58;--t:#fff}
+.c-home{--s:#f2e2cb;--k:#17142b;--d:#17142b;--l:#faf4ea;--m:#f2e2cb;--g:#f2e2cb;--b:#17142b;--t:#fff}
