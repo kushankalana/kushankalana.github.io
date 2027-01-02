@@ -9,7 +9,7 @@ const own = $('body[data-tool],body[data-hub]'); /* the home page has its own la
 if (own) { const b = $('#lang'), speak = l => { root.lang = l; b.textContent = l === 'si' ? 'English' : 'සිංහල'; b.lang = l === 'si' ? 'en' : 'si'; }; let l = 'si'; try { l = localStorage.getItem('kk-lang') === 'en' ? 'en' : 'si'; } catch (e) {} speak(l); b.addEventListener('click', () => { l = root.lang === 'si' ? 'en' : 'si'; try { localStorage.setItem('kk-lang', l); } catch (e) {} speak(l); }); }
 
 const LIST = [...KK_TOOLS.map(t => ({ ...t, u: `${BASE}tools/${t.slug}/index.html` })), ...KK_AI.map(t => ({ ...t, ai: 1, u: `${BASE}studio/index.html#${t.id}` })), ...KK_HELP.map(t => ({ ...t, ai: 2, u: `${BASE}help/${t.slug}/index.html` }))], of = (i, ai) => LIST.find(t => t.id === i && (t.ai || 0) === (ai || 0));
-const TOP = [of('light'), of('mail', 1), of('calendar'), of('nic'), of('scan'), of('pdfsmall'), of('cv'), of('learn', 1)];
+const TOP = [of('pdfexcel'), of('light'), of('mail', 1), of('calendar'), of('nic'), of('scan'), of('pdfsmall'), of('cv'), of('learn', 1)];
 const flat = s => s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 LIST.forEach(t => { t.s = flat([...t.n, ...(t.d || []), t.k].join(' ')); t.h = flat(t.n.join(' ') + ' ' + t.k); });
 function find(q) { const w = flat(q).split(' ').filter(Boolean); if (!w.length) return []; return LIST.map(t => { let s = 0; for (const x of w) { if ((' ' + t.h).includes(' ' + x)) s += 3; else if (t.h.includes(x)) s += 2; else if (t.s.includes(x)) s += 1; } return [s, t]; }).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 7).map(x => x[1]); }
